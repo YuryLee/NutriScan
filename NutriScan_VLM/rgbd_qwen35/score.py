@@ -62,7 +62,11 @@ def main():
         rgb_config = json.loads(rgb_file.with_suffix(".config.json").read_text())
         for key in ("adapter_sha256", "weight_index_sha256"):
             assert rgb_config[key] == cfg[key], key
+        assert (rgb_config["adapter"] is None) == (cfg["adapter_sha256"] is None)
         assert rgb_config["config_sha256"] == cfg["model_config_sha256"]
+        assert rgb_config["image_size"] == cfg["image_size"] and rgb_config["vision_tokens"] == 100
+        assert rgb_config["precision"] == cfg["precision"] and rgb_config["attention"] == cfg["attention"]
+        assert not rgb_config["enable_thinking"] and rgb_config["num_beams"] == 1
         assert rgb_config["max_new_tokens"] == cfg["max_new_tokens"] and not rgb_config["do_sample"]
         assert not (all_ids & truth.keys()) and len(truth) == (649,228)[index]
         original_count = len(truth)

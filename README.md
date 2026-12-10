@@ -20,9 +20,9 @@
 
 第一食堂的 649 餐来自按作者 Notebook 和 Kaggle v6 行序重建的候选划分。作者用全部 3,244 餐拟合标签标准化器，且相邻扫描可能来自同一餐盘。第二食堂采用其余有俯拍图的 228 餐，重量取整餐值，四项营养由官方逐食材标注求和。DFood-TJ 沿用作者营养实验的后 656 张图作为评估区；用于新模型训练的 1,663 张图按参与者与评估区隔离。中餐部分照片可见厨房秤，仓库收录了对秤面做遮挡的对照实验。[划分复原](NutriScan_baseline/reference/reconstruct_author_split.py) · [三域清单构建](NutriScan_VLM/three_domain_study/build_manifests.py) · [秤面遮挡实验](NutriScan_VLM/three_domain_study/joint_direct/scale_occlusion)
 
-## 加入实测深度的实验
+## 加入深度图的实验
 
-真实 RGB-D 的配对评测覆盖 Nutrition5k 第一食堂 648 餐、第二食堂 228 餐。ResNet-50 使用原始距离作为第四个输入通道，Qwen3.5-9B 使用 RGB 和同餐的灰度深度图；恒定深度图对照用于区分第二张图与真实距离的影响。[RGB-D 实验对比](RGBD.md)
+Nutrition5k 两个食堂使用实测距离，DFood-TJ 中餐使用从同一照片估出的相对深度。实验比较了 Qwen3.5-9B 零样本、既有 LoRA、使用深度图继续训练的 LoRA，以及四通道 ResNet-50。报告列出每个测试集的共同有效分母、恒定图对照和配对误差区间。[深度输入方法和实验结果](RGBD.md)
 
 ## 实验入口
 

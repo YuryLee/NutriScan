@@ -1,4 +1,4 @@
-"""Run a frozen Nutrition5k Qwen3.5 LoRA on RGB + measured depth and RGB + blank depth."""
+"""Run Qwen3.5 base or a Nutrition5k LoRA on RGB + measured depth and RGB + blank depth."""
 
 import argparse
 import csv
@@ -11,7 +11,6 @@ import time
 
 import numpy as np
 from PIL import Image, ImageOps
-from peft import PeftModel
 import torch
 from transformers import AutoProcessor, Qwen3_5ForConditionalGeneration
 
@@ -59,7 +58,9 @@ def render_chat(processor):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", type=Path, required=True)
-    parser.add_argument("--adapter", type=Path, required=True)
+    model_mode = parser.add_mutually_exclusive_group(required=True)
+    model_mode.add_argument("--adapter", type=Path, help="Use the specified trained LoRA")
+    model_mode.add_argument("--zero-shot", action="store_true", help="Use only the base model weights")
     parser.add_argument("--manifests", type=Path, required=True)
     parser.add_argument("--images", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
@@ -96,7 +97,7 @@ def main():
     config = dict(
         model_config_sha256=digest(args.model / "config.json"),
         weight_index_sha256=digest(args.model / "model.safetensors.index.json"),
-        adapter_sha256=digest(args.adapter / "adapter_model.safetensors"),
+        adapter_sha256=digest(args.adapter / "adapter_model.safetensors") if args.adapter else None,
         manifest_sha256=[digest(f) for f in manifests], prefix=prefix,
         empty_depth_dishes=empty,
         script_sha256=digest(Path(__file__)), image_size=IMAGE_SIZE,
@@ -120,7 +121,9 @@ def main():
     model = Qwen3_5ForConditionalGeneration.from_pretrained(
         args.model, dtype=torch.bfloat16, local_files_only=True, attn_implementation="sdpa",
         device_map={"": rank}).eval()
-    model = PeftModel.from_pretrained(model, args.adapter, is_trainable=False).merge_and_unload().eval()
+    if args.adapter is not None:
+        from peft import PeftModel
+        model = PeftModel.from_pretrained(model, args.adapter, is_trainable=False).merge_and_unload().eval()
     configured = model.generation_config.eos_token_id
     eos = set(configured if isinstance(configured, list) else [configured])
     eos.add(proc.tokenizer.eos_token_id)

@@ -137,7 +137,6 @@ def main():
     args = p.parse_args()
     output = args.output / args.mode
     output.mkdir(parents=True, exist_ok=True)
-    use_depth = args.mode == "rgbd"
     device = torch.device("cuda:0")
     torch.set_num_threads(2)
     torch.backends.cudnn.benchmark = False
@@ -158,6 +157,14 @@ def main():
     meta.write_text(encoded)
     image_root = args.baseline_root / "data/nutrition5k_dataset/imagery/realsense_overhead"
     groups = {name: PairedImages(rows, image_root, device) for name, rows in records.items()}
+    def initial_model():
+        return load_reference("cpu", args.baseline_root / "reference")
+
+    fit_seeds(groups, args.mode, output, device, initial_model)
+
+
+def fit_seeds(groups, mode, output, device, initial_model):
+    use_depth = mode == "rgbd"
     train = groups["train"]
     train_scale = train.targets.std(dim=0, unbiased=False)
     for seed in SEEDS:
@@ -165,7 +172,7 @@ def main():
         if dest.exists():
             continue
         torch.manual_seed(seed)
-        model, release_mean, release_scale = load_reference("cpu", args.baseline_root / "reference")
+        model, release_mean, release_scale = initial_model()
         model.conv1 = RGBDStem(model.conv1)
         model.to(device=device, memory_format=torch.channels_last)
         mean = torch.as_tensor(release_mean, device=device, dtype=torch.float32)
@@ -191,7 +198,7 @@ def main():
             if not np.isfinite(mse):
                 raise ValueError("Non-finite training loss")
             history.append(mse)
-            print(f"{args.mode} seed={seed} epoch={epoch}/{EPOCHS} train_MSE={mse:.5f}", flush=True)
+            print(f"{mode} seed={seed} epoch={epoch}/{EPOCHS} train_MSE={mse:.5f}", flush=True)
         if use_depth:
             save_predictions(output / f"seed_{seed}_blank.csv", evaluate(model, groups, False, mean, scale))
         torch.save(model.state_dict(), output / f"seed_{seed}.pt")

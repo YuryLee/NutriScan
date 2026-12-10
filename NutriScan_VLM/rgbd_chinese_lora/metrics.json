@@ -1,0 +1,154 @@
+{
+  "initial_adapter_sha256": "8b98f07b50d3dd17f376d89b40f29b3684ce94cfec839cd70fcd36835181d4aa",
+  "train_order_sha256": "bdc7625557bfcde269cf2787eb31a5792a47d5bd725517ac0bf496bbb9fd2bdd",
+  "train_count": 1663,
+  "epochs": 1,
+  "arms": {
+    "blank": {
+      "final_adapter_sha256": "1e98dc2910d7d66963e497c6c5002d164f84ea023db32ba577d493e634c5a386",
+      "supervised_tokens": 88801,
+      "mean_assistant_cross_entropy": 0.35691511553016675,
+      "ended_with_eos": 656
+    },
+    "relative": {
+      "final_adapter_sha256": "61b4676ff0bcd0cdda390c966ba4571898012db1e737f5f1fc685eef4114157e",
+      "supervised_tokens": 88801,
+      "mean_assistant_cross_entropy": 0.3570474151303063,
+      "ended_with_eos": 656
+    }
+  },
+  "target_units": {
+    "calories_kcal": "kcal",
+    "mass_g": "g",
+    "protein_g": "g",
+    "carb_g": "g",
+    "fat_g": "g"
+  },
+  "test": {
+    "dfood_raw": {
+      "original": 656,
+      "paired_available": 656,
+      "valid": {
+        "blank": 656,
+        "relative": 656
+      },
+      "scored": 656,
+      "scored_participants": 10,
+      "mae": {
+        "blank": {
+          "calories_kcal": 47.205640243902394,
+          "mass_g": 8.867378048780488,
+          "protein_g": 2.4855182926829302,
+          "carb_g": 3.410853658536586,
+          "fat_g": 4.168917682926826
+        },
+        "relative": {
+          "calories_kcal": 47.28167682926825,
+          "mass_g": 9.147865853658537,
+          "protein_g": 2.4582926829268335,
+          "carb_g": 3.372652439024391,
+          "fat_g": 4.187332317073168
+        }
+      },
+      "relative_minus_blank": {
+        "calories_kcal": {
+          "delta": 0.07603658536585337,
+          "lower95": -0.9139956524692626,
+          "upper95": 1.250394285948515
+        },
+        "mass_g": {
+          "delta": 0.2804878048780488,
+          "lower95": 0.003050954480363528,
+          "upper95": 0.6643929058663028
+        },
+        "protein_g": {
+          "delta": -0.02722560975609754,
+          "lower95": -0.1290819756779374,
+          "upper95": 0.062135282984983845
+        },
+        "carb_g": {
+          "delta": -0.038201219512195225,
+          "lower95": -0.1220379965457687,
+          "upper95": 0.04569090827904511
+        },
+        "fat_g": {
+          "delta": 0.018414634146341476,
+          "lower95": -0.056910662694403875,
+          "upper95": 0.12210456208030339
+        }
+      }
+    },
+    "dfood_clean": {
+      "original": 477,
+      "paired_available": 477,
+      "valid": {
+        "blank": 477,
+        "relative": 477
+      },
+      "scored": 477,
+      "scored_participants": 10,
+      "mae": {
+        "blank": {
+          "calories_kcal": 43.45222222222216,
+          "mass_g": 7.165618448637317,
+          "protein_g": 2.285408805031445,
+          "carb_g": 2.8099580712788264,
+          "fat_g": 3.8141090146750427
+        },
+        "relative": {
+          "calories_kcal": 43.87247379454919,
+          "mass_g": 7.538784067085954,
+          "protein_g": 2.281299790356393,
+          "carb_g": 2.8957442348008398,
+          "fat_g": 3.861111111111101
+        }
+      },
+      "relative_minus_blank": {
+        "calories_kcal": {
+          "delta": 0.4202515723270439,
+          "lower95": -0.5805631510416668,
+          "upper95": 1.5792369592555315
+        },
+        "mass_g": {
+          "delta": 0.3731656184486373,
+          "lower95": -0.019624746450304244,
+          "upper95": 0.8774473284616112
+        },
+        "protein_g": {
+          "delta": -0.004109014675052441,
+          "lower95": -0.1191819612955868,
+          "upper95": 0.10273111575898955
+        },
+        "carb_g": {
+          "delta": 0.08578616352201242,
+          "lower95": 0.013346598639455629,
+          "upper95": 0.16539272417827872
+        },
+        "fat_g": {
+          "delta": 0.04700209643605863,
+          "lower95": -0.04376816775133119,
+          "upper95": 0.1521196239717979
+        }
+      }
+    }
+  },
+  "relative_depth": {
+    "model": "depth-anything/Depth-Anything-V2-Large-hf",
+    "weights_sha256": "4e01e34ed5549b529b70b92d53226bc370f03041977b390d3dde45d47f516cf9",
+    "rgb_side": 336,
+    "per_image_percentiles": [
+      2,
+      98
+    ]
+  },
+  "split_audit": {
+    "train_participants": 81,
+    "test_participants": 10,
+    "shared_participants": 0,
+    "shared_dish_ids": 0,
+    "shared_source_pixel_hashes": 0,
+    "initial_joint_train_count": 4258,
+    "initial_joint_test_overlap": 0,
+    "initial_joint_train_manifest_sha256": "cd2ce6f9b4cb32a52fe320058302eadd38f5bd700301a48d9620ba905c13b155"
+  }
+}

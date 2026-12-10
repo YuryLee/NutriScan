@@ -87,3 +87,10 @@ rerun*/
 !NutriScan_VLM/rgbd_qwen35/metrics.csv
 !NutriScan_VLM/rgbd_qwen35/paired_effects.csv
 !NutriScan_VLM/rgbd_lora/metrics.json
+!NutriScan_VLM/rgbd_qwen35/zero_shot/metrics.csv
+!NutriScan_VLM/rgbd_qwen35/zero_shot/paired_effects.csv
+!NutriScan_VLM/rgbd_qwen35/zero_shot/weights_comparison.csv
+!NutriScan_VLM/rgbd_chinese/metrics.csv
+!NutriScan_VLM/rgbd_chinese/paired_effects.csv
+!NutriScan_VLM/rgbd_chinese_lora/metrics.json
+!NutriScan_baseline/rgbd_chinese/metrics.json
