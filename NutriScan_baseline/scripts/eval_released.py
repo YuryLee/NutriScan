@@ -22,10 +22,10 @@ TARGETS = ("protein", "carb", "fat", "mass", "calories")
 REPORT_TARGETS = ("calories", "mass", "fat", "carb", "protein")
 
 
-def load_reference(device):
-    files = json.loads((REFERENCE / "upstream_manifest.json").read_text())["files"]
+def load_reference(device, reference=REFERENCE):
+    files = json.loads((reference / "upstream_manifest.json").read_text())["files"]
     expected = {item["path"]: item["sha256"] for item in files}
-    weights_path = REFERENCE / "upstream" / MODEL_PATH
+    weights_path = reference / "upstream" / MODEL_PATH
     with weights_path.open("rb") as handle:
         actual = hashlib.sha256()
         for block in iter(lambda: handle.read(1024 * 1024), b""):
@@ -38,8 +38,8 @@ def load_reference(device):
     model.fc = nn.Linear(model.fc.in_features, len(TARGETS))
     model.load_state_dict(state, strict=True)
     model.to(device).eval()
-    scaler = json.loads((REFERENCE / "scaler.json").read_text())
-    raw = (REFERENCE / "upstream" / SCALER_PATH).read_bytes()
+    scaler = json.loads((reference / "scaler.json").read_text())
+    raw = (reference / "upstream" / SCALER_PATH).read_bytes()
     if (tuple(scaler["features"]) != TARGETS or scaler["source_sha256"] != expected[SCALER_PATH]
             or hashlib.sha256(raw).hexdigest() != expected[SCALER_PATH]):
         raise ValueError("Scaler does not correspond to the published model")

@@ -1,8 +1,10 @@
 """Rebuild the extra overhead-image labels from the public Nutrition5k metadata."""
 
+import argparse
 import csv
 from collections import Counter
 from pathlib import Path
+import shutil
 
 
 HERE = Path(__file__).resolve().parent
@@ -16,6 +18,10 @@ def read_ids(path):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--test-manifests", type=Path,
+                        help="Also export the two Nutrition5k test manifests for RGB-D evaluation")
+    args = parser.parse_args()
     available = read_ids(HERE / "official_rgb_objects.csv")
     known = set()
     for split in ("train", "test"):
@@ -54,6 +60,13 @@ def main():
         writer = csv.writer(stream)
         writer.writerow(("dish_id", "cafe"))
         writer.writerows((dish, cafes[dish]) for dish in sorted(wanted))
+    if args.test_manifests:
+        args.test_manifests.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(BASE / "manifests/author_test_candidate.csv", args.test_manifests / "test_cafe1.csv")
+        with (args.test_manifests / "test_cafe2.csv").open("w", newline="") as stream:
+            writer = csv.writer(stream)
+            writer.writerow(("dish_id", *TARGETS))
+            writer.writerows((dish, *labels[dish]) for dish in sorted(wanted) if cafes[dish] == "cafe2")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,135 @@
+{
+  "initial_adapter_sha256": "0cdda1f11194b374b846ae182c90938da61dbf33074ea643d9ac1bc3d1e21273",
+  "train_order_sha256": "e562f73e35d0a52c0e331e9c6fa11b7d47db3755fe74fa06ec920522a9b56aad",
+  "train_count": 2595,
+  "epochs": 1,
+  "arms": {
+    "blank": {
+      "final_adapter_sha256": "e9fde281f5ff81caef25fe7a493d7a6471d0c1b76679db1890b8c132a329c4e6",
+      "supervised_tokens": 137702,
+      "mean_assistant_cross_entropy": 0.4342845958800526,
+      "ended_with_eos": 876
+    },
+    "measured": {
+      "final_adapter_sha256": "2935c88ceeeb4161a049f4f57efba36b38a35be57006f2b1b57f364165bdbb59",
+      "supervised_tokens": 137702,
+      "mean_assistant_cross_entropy": 0.43422749393259963,
+      "ended_with_eos": 876
+    }
+  },
+  "target_units": {
+    "calories_kcal": "kcal",
+    "mass_g": "g",
+    "protein_g": "g",
+    "carb_g": "g",
+    "fat_g": "g"
+  },
+  "test": {
+    "cafe1": {
+      "original": 649,
+      "paired_available": 648,
+      "valid": {
+        "blank": 648,
+        "measured": 648
+      },
+      "scored": 648,
+      "capture_days": 80,
+      "mae": {
+        "blank": {
+          "calories_kcal": 57.14355606481482,
+          "mass_g": 34.4537037037037,
+          "protein_g": 4.81812033487654,
+          "carb_g": 4.853764486111108,
+          "fat_g": 4.395340927469135
+        },
+        "measured": {
+          "calories_kcal": 56.688651067901176,
+          "mass_g": 34.10493827160494,
+          "protein_g": 4.880572658950613,
+          "carb_g": 4.815543433641977,
+          "fat_g": 4.328483807098764
+        }
+      },
+      "measured_minus_blank": {
+        "calories_kcal": {
+          "delta": -0.45490499691357916,
+          "lower95": -1.8100056507051612,
+          "upper95": 1.0448537989040965
+        },
+        "mass_g": {
+          "delta": -0.3487654320987654,
+          "lower95": -0.9438421207143776,
+          "upper95": 0.29197985842516094
+        },
+        "protein_g": {
+          "delta": 0.06245232407407407,
+          "lower95": -0.0862552787234043,
+          "upper95": 0.2475422652976477
+        },
+        "carb_g": {
+          "delta": -0.03822105246913585,
+          "lower95": -0.15031787206011735,
+          "upper95": 0.07905525708670275
+        },
+        "fat_g": {
+          "delta": -0.06685712037037032,
+          "lower95": -0.15726663734243698,
+          "upper95": 0.03202604948529411
+        }
+      }
+    },
+    "cafe2": {
+      "original": 228,
+      "paired_available": 228,
+      "valid": {
+        "blank": 228,
+        "measured": 228
+      },
+      "scored": 228,
+      "capture_days": 32,
+      "mae": {
+        "blank": {
+          "calories_kcal": 82.09100278625868,
+          "mass_g": 35.79824561403509,
+          "protein_g": 6.606821166605263,
+          "carb_g": 8.721107316521932,
+          "fat_g": 5.977585290149123
+        },
+        "measured": {
+          "calories_kcal": 83.10884117466217,
+          "mass_g": 35.6578947368421,
+          "protein_g": 6.461711434815793,
+          "carb_g": 8.757229478978072,
+          "fat_g": 6.013488116508771
+        }
+      },
+      "measured_minus_blank": {
+        "calories_kcal": {
+          "delta": 1.017838388403507,
+          "lower95": -0.8372667277519588,
+          "upper95": 3.154032560019315
+        },
+        "mass_g": {
+          "delta": -0.14035087719298245,
+          "lower95": -0.972982968175276,
+          "upper95": 0.8143035714285711
+        },
+        "protein_g": {
+          "delta": -0.1451097317894737,
+          "lower95": -0.27624528470079873,
+          "upper95": -0.012892916626123654
+        },
+        "carb_g": {
+          "delta": 0.036122162456140375,
+          "lower95": -0.19793400852934823,
+          "upper95": 0.3277929277698747
+        },
+        "fat_g": {
+          "delta": 0.03590282635964917,
+          "lower95": -0.06697705137292635,
+          "upper95": 0.13470558153156426
+        }
+      }
+    }
+  }
+}

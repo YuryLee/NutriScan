@@ -83,3 +83,7 @@ rerun*/
 !NutriScan_VLM/three_domain_study/seg_weight/metrics.json
 !NutriScan_VLM/three_domain_study/joint_direct/scale_occlusion/batch24/metrics.json
 !NutriScan_deliverables/evidence/metrics.csv
+!NutriScan_baseline/rgbd/metrics.json
+!NutriScan_VLM/rgbd_qwen35/metrics.csv
+!NutriScan_VLM/rgbd_qwen35/paired_effects.csv
+!NutriScan_VLM/rgbd_lora/metrics.json
