@@ -1,0 +1,61 @@
+{
+  "original": {
+    "attempted": 21,
+    "valid": 21,
+    "formats": {
+      "strict_json": 21
+    },
+    "mae": {
+      "calories_kcal": 14.192380952380955,
+      "mass_g": 0.0,
+      "protein_g": 0.7561904761904763,
+      "carb_g": 0.7704761904761912,
+      "fat_g": 0.9866666666666667
+    },
+    "median_mass_abs_error": 0.0,
+    "mass_exact": 21
+  },
+  "screen": {
+    "attempted": 21,
+    "valid": 21,
+    "formats": {
+      "strict_json": 21
+    },
+    "mae": {
+      "calories_kcal": 11.760952380952382,
+      "mass_g": 11.142857142857142,
+      "protein_g": 0.8238095238095239,
+      "carb_g": 1.3552380952380951,
+      "fat_g": 0.45619047619047626
+    },
+    "median_mass_abs_error": 7.0,
+    "mass_exact": 1
+  },
+  "background": {
+    "attempted": 21,
+    "valid": 21,
+    "formats": {
+      "strict_json": 21
+    },
+    "mae": {
+      "calories_kcal": 7.300000000000004,
+      "mass_g": 0.0,
+      "protein_g": 0.2847619047619049,
+      "carb_g": 0.7857142857142865,
+      "fat_g": 0.41333333333333333
+    },
+    "median_mass_abs_error": 0.0,
+    "mass_exact": 21
+  },
+  "original_vs_cached": {
+    "identical_raw": 21,
+    "identical_five_values": 21,
+    "identical_mass": 21
+  },
+  "validation": {
+    "checked_same_color_area": 21,
+    "images_identical_to_exact_design": 42,
+    "display_fully_covered_by_visual_review": 21,
+    "food_overlap_by_visual_review": 0
+  }
+}

@@ -1,0 +1,13 @@
+# PyTorch GPU packages for the CUDA 12.8 run are installed separately (RUNNING.md).
+transformers==5.3.0
+peft==0.18.1
+fla-core==0.4.2
+flash-linear-attention==0.4.2
+numpy
+pillow
+scipy
+openpyxl
+xlrd
+requests
+matplotlib
+pandas

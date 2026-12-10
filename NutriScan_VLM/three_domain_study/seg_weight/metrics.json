@@ -1,0 +1,80 @@
+{
+  "nutrition": {
+    "cafe1": {
+      "n": 649,
+      "empty_masks": 7,
+      "mae": {
+        "calories": 196.29450526882624,
+        "mass": 173.18526212202892,
+        "protein": 14.714036251038838,
+        "carb": 22.49437022194598,
+        "fat": 14.128641771755488
+      }
+    },
+    "cafe2": {
+      "n": 228,
+      "empty_masks": 2,
+      "mae": {
+        "calories": 164.17225957240876,
+        "mass": 183.7588591435399,
+        "protein": 10.590067151769949,
+        "carb": 18.818067982753366,
+        "fat": 12.289684669533
+      }
+    },
+    "dfood_raw": {
+      "n": 656,
+      "empty_masks": 35,
+      "mae": {
+        "calories": 98.81669612297564,
+        "mass": 46.09216474680906,
+        "protein": 5.425143960406418,
+        "carb": 10.185621559528455,
+        "fat": 5.665780835948097
+      },
+      "food_id_and_mass": {
+        "true_items": 1265,
+        "pred_items": 1087,
+        "exact_id_hits": 724,
+        "precision": 0.6660533578656854,
+        "recall": 0.5723320158102767,
+        "mae_grams_correctly_named": 13.82460994240929,
+        "mae_grams_all_true_foods_missing_as_zero": 63.42768189589274
+      }
+    },
+    "dfood_clean": {
+      "n": 477,
+      "empty_masks": 22,
+      "mae": {
+        "calories": 73.66166793470936,
+        "mass": 29.31871817765104,
+        "protein": 4.244504942019418,
+        "carb": 5.710442901560343,
+        "fat": 5.15651037675402
+      },
+      "food_id_and_mass": {
+        "true_items": 741,
+        "pred_items": 680,
+        "exact_id_hits": 423,
+        "precision": 0.6220588235294118,
+        "recall": 0.5708502024291497,
+        "mae_grams_correctly_named": 15.335049846928987,
+        "mae_grams_all_true_foods_missing_as_zero": 65.29787595850333
+      }
+    }
+  },
+  "spatial": {
+    "n_images": 51,
+    "n_people": 7,
+    "micro_fg_iou": 0.6171305027830167,
+    "micro_fg_dice": 0.7632414350245201,
+    "mean_fg_iou": 0.6295915022625487,
+    "mean_fg_dice": 0.753650357349657,
+    "matched_instance_iou": 0.4659388309526234,
+    "instance_precision_at_iou50": 0.5454545454545454,
+    "instance_recall_at_iou50": 0.5517241379310345,
+    "true_instances": 174,
+    "pred_instances": 176,
+    "empty_predictions": 0
+  }
+}

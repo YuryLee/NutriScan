@@ -1,0 +1,78 @@
+{
+  "mistral_bf16": {
+    "repository": "mistralai/Mistral-Small-3.2-24B-Instruct-2506",
+    "commit": "95a6d26c4bfb886c58daf9d3f7332c857cb27b43",
+    "file_hashes": {
+      "README.md": "4f2c434dc5b906af54b9f600302d057e80cc2c24",
+      "SYSTEM_PROMPT.txt": "5be4721443042209880d7b84bd2df6f950354ace",
+      "config.json": "786d10ba172eb033ce576f199e13cd65c3a8d905",
+      "generation_config.json": "5d14022fd56f8ef7a703afca06d5c74ecd9f8a3b",
+      "model-00001-of-00010.safetensors": "91831c2ce219df0ce63bc33c6249e5cb01db8d93816bcebf975f1c406286520e",
+      "model-00002-of-00010.safetensors": "8ffe80706a66b2f5ef1fb058806ccf09f124ec4ad38af7a377e44ab1ee2fd664",
+      "model-00003-of-00010.safetensors": "99ec66e891f9563f568734eadfc5b7701e04620e8e163d4d5755277a3b50cf2f",
+      "model-00004-of-00010.safetensors": "e1df1527b12b1eb5cbd9a50914f9e6eb24e885ec830a3c16b5eed6ad0b53a396",
+      "model-00005-of-00010.safetensors": "3556ac03f47c24eb8ad27c237e25baad639c651d9596fd72cb1523137bf56163",
+      "model-00006-of-00010.safetensors": "2c41e6f80f2b5ca384ce703eac048a13daf2aff689c3acca66a8943f45338aae",
+      "model-00007-of-00010.safetensors": "62a725f154f6ba942a36b5cc450db2b2df32f434e3224558c789bc04fa05fd36",
+      "model-00008-of-00010.safetensors": "3a1a6ac77e6434418bb7273b68a7b3534fed5217c990061c92a8f990dd6ab20e",
+      "model-00009-of-00010.safetensors": "e1fffc9bb2b77d4d2382c1bd9053e9d017741d67ca00cc6f77034a294f2f5cfd",
+      "model-00010-of-00010.safetensors": "116ef7ae6fa0fd46b478324e4aa6a49f448afed900ca9f71d4fbd3d02289bbd4",
+      "model.safetensors.index.json": "c8d12958a1c6d6de8f6539883802e6e1a7bcac6a",
+      "params.json": "ba80d5d1ebf33f2b8e7ad064f7a0c05057af7ab0",
+      "tekken.json": "6e2501687ccd0e1f30f36319eaf2b46958b897811e246cd8eb5d385b9e3de7d1"
+    }
+  },
+  "nomic_encoder": {
+    "repository": "nomic-ai/nomic-embed-vision-v1.5",
+    "commit": "e3a725bce72db07ca4adb1d83da08903f3ee02f8",
+    "file_hashes": {
+      "README.md": "2bfafba54efd34c7bbef7366fdaf1562fe9423cb",
+      "config.json": "1baa806aa075344c2064acb99bcededc4eabcebe",
+      "model.safetensors": "4616912a7cc91c06115ce7ccb9807095516b3d63a560ebf88057f626fb3535d6",
+      "onnx/model.onnx": "53b4287e459193019bed6e094014344d4f3c892bd22b7159bf398d71eb82d750",
+      "onnx/model_bnb4.onnx": "a89db8df53e6365f844c778cc8b183e99d82d34dd55e5e0a64f72bb642e853e5",
+      "onnx/model_fp16.onnx": "6adad2d74c1da0452d1f90a1427679735bae0a1ee7e17b57a0bf70d8a795ca3d",
+      "onnx/model_int8.onnx": "ba9107df6e412828dae8c675096209aa39f6536de8ec8d9a872665b54dc750c3",
+      "onnx/model_q4.onnx": "32b16e7949dfdb5c818a7c9dab44d4c773a9a2ec723bd129adb322e717c6cb9e",
+      "onnx/model_quantized.onnx": "ba9107df6e412828dae8c675096209aa39f6536de8ec8d9a872665b54dc750c3",
+      "onnx/model_uint8.onnx": "524db1d9227fd7d0759a63d67d7428e905a3062fce2db080adb7d28acf300c8b",
+      "preprocessor_config.json": "924ae46e1dca07f05509bd41de710f0b70d7b4ca"
+    }
+  },
+  "qwen35": {
+    "repository": "Qwen/Qwen3.5-9B",
+    "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+    "weight_bytes": 19306310880,
+    "verified_weight_shards": 4,
+    "verified_tokenizer_and_metadata_files": 12,
+    "reference": "source_manifest.json"
+  },
+  "encoder_runtime": "official ONNX FP32, CPUExecutionProvider, CLS cosine",
+  "decode": {
+    "mistral_bf16": "greedy, max 1200, mistral-common 1.9.1; BF16",
+    "qwen35": "greedy, max 1536, enable_thinking=false; BF16"
+  },
+  "split_sha256": {
+    "train": "95352c5210ffa71f6ecde72cb759fbd949ce964ed2e6fc8644f8c320751123b0",
+    "test": "070fce27c5f70ec75dc490df729b384e44eeef729dde23674f99a187aa257a5d"
+  },
+  "neighbors_sha256": {
+    "neighbors_official90.json": "faf87002e944519a5a918aa19374877f550b1eacdc43d6964bd48a48e310e802",
+    "neighbors.json": "f235f995f186673baa4c399a8bddf2358e540f5a1c86fa1760d1ba115b219b2f"
+  },
+  "mistral_ollama": {
+    "label": "mistral-small3.2:24b",
+    "runtime": "Ollama 0.12.11",
+    "quantization": "Q4_K_M",
+    "mode_configs": [
+      "results/vanilla_meal.config.json",
+      "results/rag_meal.config.json",
+      "results/ollama_official90/rag_meal.config.json"
+    ],
+    "audit": "results/ollama_audit.json"
+  },
+  "length_retries": {
+    "qwen35_item": "initial max 1536. Incomplete records rerun at max 3072, retaining initial raw outputs.",
+    "mistral_bf16_item": "initial max 1200. Length-truncated, unscorable records can be rerun at max 2400, retaining the initial raw outputs."
+  }
+}
