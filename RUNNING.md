@@ -42,10 +42,10 @@ python "$S/build_manifests.py"
 
 ## 复现六种方法
 
-以下命令接续使用上面的 `B`、`V`、`S`。先对第一食堂运行作者基线，再训练仅用 Nutrition5k 的 LoRA。两个 9B 推理入口分别使用基础权重和这一适配器。
+以下命令接续使用上面的 `B`、`V`、`S`。先对第一食堂运行作者基线，再训练仅用 Nutrition5k 的 LoRA。第一食堂作者基线的历史评测使用 GPU、批大小 32；仅在 CPU 上做推理检查时可改用 `--device cpu`。两个 9B 推理入口分别使用基础权重和这一适配器。
 
 ```bash
-python "$B/scripts/eval_released.py" --manifest "$B/manifests/author_test_candidate.csv" --out "$B/reference/author_split_predictions.csv"
+python "$B/scripts/eval_released.py" --device cuda:0 --batch-size 32 --manifest "$B/manifests/author_test_candidate.csv" --out "$B/reference/author_split_predictions.csv"
 torchrun --standalone --nproc-per-node=2 "$V/direct_qwen35/train_direct.py"
 
 zero="$V/external_holdout/direct9b_zero/predict.py"
