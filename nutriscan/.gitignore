@@ -1,0 +1,5 @@
+.model/
+.venv/
+__pycache__/
+!static/*.png
+!static/*.webp

@@ -1,0 +1,5 @@
+torch==2.8.0
+torchvision==0.23.0
+numpy
+Pillow
+onnxruntime==1.19.2

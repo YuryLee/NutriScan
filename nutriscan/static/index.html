@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#081e17">
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<link rel="preload" as="font" href="/dm.woff2" type="font/woff2" crossorigin>
+<title>NutriScan · 餐食营养估算</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body class="at-home">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="scan" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3M2 12h20"/></symbol></svg>
+<section class="welcome" aria-labelledby="welcome-title">
+  <div class="welcome-top">
+    <span class="wordmark"><img class="brand-mark" width="39" height="39" src="/mark.svg" alt="">NutriScan</span>
+    <nav aria-label="首页导航"><button id="welcome-history">历史记录</button><button id="welcome-compare">模型对比</button></nav>
+  </div>
+  <div class="welcome-inner">
+    <div class="welcome-copy">
+      <h1 id="welcome-title">一张餐照，<br><em>能估准多少？</em></h1>
+      <p>从一张照片估算热量、重量和三大营养素。</p>
+      <button id="enter" type="button"><svg class="scan-icon" aria-hidden="true"><use href="#scan"/></svg>开始分析</button>
+    </div>
+    <div class="scanner" aria-hidden="true">
+      <div class="plate"><img src="/hero.png" alt="" fetchpriority="high"></div>
+      <div class="scan-frame">
+        <i></i><i></i><i></i><i></i>
+        <div class="beam"></div>
+        <div class="target avocado"><span>牛油果</span></div>
+        <div class="target salmon"><span>三文鱼</span></div>
+        <div class="target tomatoes"><span>小番茄</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+<header><div class="frame brand"><button id="home" aria-label="返回首页"><img class="brand-mark" width="39" height="39" src="/mark.svg" alt=""> NutriScan</button> <nav aria-label="主导航"><button id="analysis-tab" aria-current="page">餐食分析</button><button id="history-tab">历史记录</button><button id="compare-tab">模型对比</button></nav></div></header>
+<main class="frame">
+<div id="analysis-view">
+<div class="workspace">
+<section class="panel"><h2>餐盘照片</h2>
+<input id="photo" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+<label for="photo" class="drop" tabindex="0" id="drop">
+<img id="preview" alt="已选餐盘照片" hidden>
+<span id="upload-copy"><span class="upload-icon" aria-hidden="true"><svg class="scan-icon"><use href="#scan"/></svg></span><strong>选择照片或拖放到这里</strong><small>JPG、PNG 或 WebP，最多 10 MB</small></span>
+</label>
+<div class="example-row"><label for="example-choice">样例餐图</label><select id="example-choice" aria-label="选择真实餐图" disabled>
+  <optgroup label="Nutrition5k · 外部样例">
+    <option value="fruit.png">苹果杏仁蔬果盘</option>
+    <option value="meal.png">三文鱼蔬菜糙米碗</option>
+    <option value="dish_1572988785.png">猪肉玉米饼</option>
+  </optgroup>
+  <optgroup label="Nutrition5k · 食堂餐图">
+    <option value="dish_1562784388.webp">谷物沙拉拼盘</option>
+    <option value="dish_1558637932.webp">玉米水果盘</option>
+    <option value="dish_1564675157.webp">红薯西瓜葡萄拼盘</option>
+    <option value="dish_1573760187.webp">牛肉土豆泥</option>
+  </optgroup>
+  <optgroup label="DFood-TJ · 中餐">
+    <option value="dfood_002629.webp">杂粮饭套餐</option>
+    <option value="dfood_003056.webp">杂粮饭配时蔬</option>
+    <option value="dfood_003121.webp">电子秤上的单菜</option>
+  </optgroup>
+</select></div>
+<div class="controls"><button id="run" class="primary" disabled>估算营养</button><button id="example" class="secondary" disabled>试用真实餐图</button><button id="sample" class="secondary" aria-expanded="false" aria-controls="dishes" disabled>展开逐菜</button></div>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+</section>
+<section class="panel" id="results" aria-busy="false">
+<div class="result-head"><h2>营养结果</h2><span id="mode" hidden></span></div>
+<div class="energy"><div><span>整餐热量</span><div><strong id="calories">—</strong> <small>kcal</small></div></div><button id="macro-ring" type="button" hidden aria-label="切换供能详情"><span>供能比</span></button></div>
+<dl class="metrics">
+<div><dt>餐食重量</dt><dd><strong id="mass">—</strong> <small>g</small></dd></div>
+<div><dt><button class="macro-choice" type="button" disabled aria-pressed="false">蛋白质</button></dt><dd><strong id="protein">—</strong> <small>g</small><span class="percent" id="protein-share"></span></dd></div>
+<div><dt><button class="macro-choice" type="button" disabled aria-pressed="false">碳水化合物</button></dt><dd><strong id="carbs">—</strong> <small>g</small><span class="percent" id="carbs-share"></span></dd></div>
+<div><dt><button class="macro-choice" type="button" disabled aria-pressed="false">脂肪</button></dt><dd><strong id="fat">—</strong> <small>g</small><span class="percent" id="fat-share"></span></dd></div>
+</dl>
+<section id="energy-detail" hidden>
+  <div class="share-caption"><span id="share-text" aria-live="polite"></span>
+    <button id="share-help" type="button" aria-expanded="false" aria-controls="share-method">如何计算？</button>
+  </div>
+  <p id="share-method" hidden>蛋白质和碳水按每克 4 千卡、脂肪按每克 9 千卡换算。各项占比以三项换算热量之和为分母，合计可能与模型直接预测的整餐热量有差异。</p>
+</section>
+<p class="result-note" id="result-note">单张照片仅提供估算，拍摄角度、遮挡和份量会影响结果。</p>
+</section>
+</div>
+<section class="panel dish-panel" id="dishes" hidden>
+<div class="result-head"><h2>逐菜查看</h2><span id="dish-count"></span></div>
+<p class="dish-hint">点击照片中的食物框或菜名，查看对应明细。</p>
+<div class="dish-layout">
+<div class="dish-map" id="dish-map"><img id="dish-image" alt="标注菜品的餐盘图"><div id="dish-boxes"></div></div>
+<div><div class="dish-tabs" id="dish-tabs" aria-label="菜品"></div><div class="dish-detail"><canvas id="dish-crop" width="240" height="240" role="img" aria-label="菜品局部放大图"></canvas><div id="dish-info" aria-live="polite"></div></div></div>
+</div>
+</section>
+</div>
+<section id="history-view" hidden>
+<h1>历史记录</h1><p class="dish-hint">估算结果和照片保存在当前浏览器。</p>
+<p id="history-status" role="status"></p><div id="history-list"></div>
+</section>
+<section id="compare-view" hidden>
+<h1>模型对比</h1>
+<p class="dish-hint">实验平均绝对误差（MAE），越低越好。同一测试集内使用同一批有效 RGB 餐图评分。</p>
+<label for="compare-set">测试集</label>
+<select id="compare-set"><option>Nutrition5k 第一食堂</option><option>Nutrition5k 第二食堂</option><option>DFood-TJ 中餐评估区</option></select>
+<p id="compare-count" class="dish-hint" aria-live="polite"></p>
+<div class="compare-scroll" tabindex="0" role="region" aria-label="模型误差表"><table><thead>
+<tr><th scope="col">模型</th><th scope="col">热量（kcal）</th><th scope="col">重量（g）</th><th scope="col">蛋白质（g）</th><th scope="col">碳水（g）</th><th scope="col">脂肪（g）</th></tr>
+</thead><tbody id="compare-rows"></tbody></table></div>
+<p class="result-note">中餐集包含可见电子秤读数的照片，重量误差受该线索影响。数据来自 12 月 10 日实验汇总。</p>
+</section>
+</main>
+</body></html>
