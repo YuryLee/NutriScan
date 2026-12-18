@@ -41,7 +41,7 @@ python cafe_study/predict_items.py --run cafe_study/metrics --items '{"杂粮饭
 
 [![NutriScan 联合训练篇，点击播放](NutriScan_deliverables/NutriScan-cover.jpg)](https://yurylee.github.io/NutriScan/?v=fb5df783#film)
 
-**[在线播放](https://yurylee.github.io/NutriScan/?v=fb5df783#film) · [下载 1080p MP4](https://github.com/YuryLee/NutriScan/raw/main/docs/files/NutriScan-intro.mp4) · [中文字幕 SRT](docs/files/NutriScan-zh.srt) · [展示网页源码](docs/)**
+**[在线播放](https://yurylee.github.io/NutriScan/?v=fb5df783#film) · [下载 1080p MP4](https://github.com/YuryLee/NutriScan/releases/download/showcase-v2/NutriScan-intro-1080p.mp4) · [中文字幕 SRT](https://github.com/YuryLee/NutriScan/releases/download/showcase-v2/NutriScan-zh.srt) · [离线网页](https://github.com/YuryLee/NutriScan/releases/download/showcase-v2/NutriScan.html) · [剪辑素材与全部下载](https://github.com/YuryLee/NutriScan/releases/tag/showcase-v2) · [网页源码](docs/)**
 
 同一盘炒花菜，为什么遮住秤屏后，模型的估重会从 119 g 变成 260 g？短片用一个真实案例开场，随后比较 1,354 张测试图上的联合训练结果，展示中餐秤屏对照和逐菜估重查表。片尾扫码可直接参与猜热量。
 
