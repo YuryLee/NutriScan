@@ -55,8 +55,11 @@
     if(!r.ok) throw Error('video unavailable')
     return URL.createObjectURL(await r.blob())
   }
-  $$('[data-play]').forEach(btn => btn.addEventListener('click', async () => {
-    $('#cinema').showModal()
+  const cinema=$('#cinema')
+  async function openFilm(){
+    if(cinema.open)return
+    cinema.showModal()
+    film.preload='metadata'
     if(useBlob && !film.hasAttribute('src')){
       filmState.textContent='正在加载短片…'
       try {
@@ -70,10 +73,24 @@
     if(!$('#cinema').open)return
     filmState.textContent=filmTitle
     if(film.ended) film.currentTime=0
-    film.play().catch(() => {film.controls=true})
-  }))
+    // Direct links may require a tap to start sound on mobile.
+    film.play().catch(err => {
+      if(err.name==='NotAllowedError')filmState.textContent='联合训练篇 · 点击播放键观看'
+    })
+  }
+  $$('[data-play]').forEach(btn=>btn.addEventListener('click',openFilm))
+  function filmLink(){
+    if(location.hash==='#film') openFilm()
+    else if(cinema.open) cinema.close()
+  }
+  window.addEventListener('hashchange',filmLink)
+  filmLink()
+  film.addEventListener('playing',()=>{filmState.textContent=filmTitle})
   film.addEventListener('error',()=>{filmState.textContent='播放失败，可下载 MP4 观看。'})
-  $('#cinema').addEventListener('close', () => film.pause())
+  cinema.addEventListener('close', () => {
+    film.pause()
+    if(location.hash==='#film')history.replaceState(null,'',location.pathname+location.search)
+  })
   $('#hero-fields').innerHTML=hero.map((n,i)=>'<div><span>'+names[i]+'</span><strong>'+fmt(n,1)+' '+units(i)+'</strong></div>').join('')
   $('#show-hero').addEventListener('click',()=>$('#hero-dialog').showModal())
   // Saved meal-level predictions and the item-by-item lookup breakdown.

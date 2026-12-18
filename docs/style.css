@@ -253,9 +253,9 @@ th:first-child{text-align:left}
 .poster{position:relative;border-radius:var(--radius);overflow:hidden;isolation:isolate;display:block;text-align:left}
 .poster img{width:100%;aspect-ratio:16/9;object-fit:cover;transition:transform .45s}
 .poster:hover img{transform:scale(1.035)}
-.poster>span{position:absolute;inset:0 auto 0 8%;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;font-weight:610;color:white;font-size:1.3rem}
-.poster small{font-size:.91rem;color:#d0e5d6;margin-top:3px;font-weight:540}
-.poster .icon{width:52px;height:52px;margin-bottom:12px;stroke-width:1.2;color:var(--lime)}
+.poster>span{position:absolute;bottom:6%;right:5%;display:flex;align-items:center;gap:9px;color:white;font-weight:610;background:#071e17ed;border:1px solid #ffffff45;padding:9px 16px 9px 11px;border-radius:48px;font-size:.98rem}
+.poster small{font-size:.88rem;color:#d0e5d6;font-weight:540}
+.poster .icon{width:29px;height:29px;stroke-width:1.45;color:var(--lime)}
 .links a{display:flex;align-items:center;gap:17px;border-bottom:1px solid var(--stroke);padding:18px 0}
 .links a:first-child{padding-top:0}
 .links a:last-child{border:none;padding-bottom:0}
@@ -380,8 +380,8 @@ noscript{position:fixed;left:12px;bottom:12px;background:white;padding:12px;box-
   .materials{gap:30px;grid-template-columns:1fr 1fr}
   .links a{padding-block:12px}
   .links strong{font-size:1.02rem}
-  .poster{aspect-ratio:1.33}
-  .poster img{height:100%}
+  .poster>span{gap:6px;padding:6px 10px;font-size:.86rem}
+  .poster .icon{width:23px;height:23px}
   .sources{max-width:68%}
 }
 @media(max-width:760px){

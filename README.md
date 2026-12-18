@@ -2,7 +2,7 @@
 
 一张餐照能估准多少热量？我们在 Nutrition5k 和 DFood-TJ 上联合训练 ResNet-50 与 Qwen3.5-9B，用 1,354 张餐图评估整餐的热量、重量、蛋白质、碳水化合物和脂肪。**主实验直接预测五项总量，拓展实验先列出食物和克数，再查营养表。**
 
-**[技术报告 PDF · 25 页](NutriScan_deliverables/NutriScan-report.pdf) · [下载 Word](https://raw.githubusercontent.com/YuryLee/NutriScan/main/NutriScan_deliverables/NutriScan-report.docx) · [下载 Excel · 20 张表](https://raw.githubusercontent.com/YuryLee/NutriScan/main/NutriScan_deliverables/NutriScan-results.xlsx) · [在线读结果](REPORT.md) · [展示网页](https://yurylee.github.io/NutriScan/)**
+**[技术报告 PDF · 25 页](NutriScan_deliverables/NutriScan-report.pdf) · [下载 Word](https://raw.githubusercontent.com/YuryLee/NutriScan/main/NutriScan_deliverables/NutriScan-report.docx) · [下载 Excel · 20 张表](https://raw.githubusercontent.com/YuryLee/NutriScan/main/NutriScan_deliverables/NutriScan-results.xlsx) · [在线读结果](REPORT.md) · [展示网页](https://yurylee.github.io/NutriScan/) · [观看宣传片（1 分 32 秒）](https://yurylee.github.io/NutriScan/?v=fb5df783#film)**
 
 ## 主实验 · 两库联合训练
 
@@ -37,13 +37,28 @@ python cafe_study/predict_items.py --run cafe_study/metrics --items '{"杂粮饭
 - [本地网页](nutriscan/)支持上传新照片。默认使用作者发布的 ResNet-50，逐菜框选使用 YOLOv8。网页里的分项分配和第 5.3 节 Qwen 查表是两套流程。
 - 原始数据、训练缓存、完整推理日志和模型权重需按[运行说明](RUNNING.md)自行准备或生成。
 
-## 演示与早期实验
+## 宣传片 · 联合训练篇
 
-[![NutriScan 项目短片封面，点击下载 1080p 视频](NutriScan_deliverables/NutriScan-cover.jpg)](https://github.com/YuryLee/NutriScan/releases/download/showcase-v1/NutriScan-intro-1080p.mp4)
+[![NutriScan 联合训练篇，点击播放](NutriScan_deliverables/NutriScan-cover.jpg)](https://yurylee.github.io/NutriScan/?v=fb5df783#film)
 
-**[下载单文件网页](https://github.com/YuryLee/NutriScan/releases/download/showcase-v1/NutriScan.html) · [1080p 短片（76 秒）](https://github.com/YuryLee/NutriScan/releases/download/showcase-v1/NutriScan-intro-1080p.mp4) · [网页源码](docs/) · [全部下载与剪辑素材](https://github.com/YuryLee/NutriScan/releases/tag/showcase-v1)**
+**[在线播放](https://yurylee.github.io/NutriScan/?v=fb5df783#film) · [下载 1080p MP4](https://github.com/YuryLee/NutriScan/raw/main/docs/files/NutriScan-intro.mp4) · [中文字幕 SRT](docs/files/NutriScan-zh.srt) · [展示网页源码](docs/)**
 
-[在线展示页](https://yurylee.github.io/NutriScan/)的样例与交互图表来自本版工作簿。上方 showcase-v1 离线单页与短片保留早期六种方法的结果。旧实验使用过 656 张中餐图的原始评估区，当前主实验只采用其中 477 张去重图。[早期报告](REPORT-early.md) · [早期深度实验](RGBD.md) · [早期三域指标](NutriScan_VLM/three_domain_study/comparison/metrics.csv)
+同一盘炒花菜，为什么遮住秤屏后，模型的估重会从 119 g 变成 260 g？短片用一个真实案例开场，随后比较 1,354 张测试图上的联合训练结果，展示中餐秤屏对照和逐菜估重查表。片尾扫码可直接参与猜热量。
+
+| 时间 | 内容 |
+|---|---|
+| 00:00 | 同一张照片的两次估重 |
+| 00:13 | 从一张图到五项估算，两库联合训练 |
+| 00:29 | 三个测试场景、综合误差与选轮限制 |
+| 00:46 | 477 张中餐图上的四种秤屏条件 |
+| 01:01 | 拓展实验，单菜和多菜查表的差异 |
+| 01:23 | 网页演示与体验二维码 |
+
+短片以 1080p、30 帧/秒制作，含普通话旁白和画内中文字幕。实拍样例来自 [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k)（Thames 等，CC BY 4.0）与 [DFood-TJ v3](https://doi.org/10.57760/sciencedb.28012)（CC0）。手机示意镜头由 AI 生成，语音使用 Qwen3-TTS 内置音色。
+
+## 早期实验归档
+
+[showcase-v1 离线单页、短片和剪辑素材](https://github.com/YuryLee/NutriScan/releases/tag/showcase-v1)保留了早期六种方法的结果。旧实验使用过 656 张中餐图的原始评估区，当前主实验只采用其中 477 张去重图。[早期报告](REPORT-early.md) · [早期深度实验](RGBD.md) · [早期三域指标](NutriScan_VLM/three_domain_study/comparison/metrics.csv)
 
 | 要查看的实验 | 代码与结果 |
 |---|---|

@@ -8,9 +8,9 @@
   <meta name="description" content="在 1,354 张餐图上比较联合训练的 ResNet-50 与 Qwen3.5-9B，查看整餐估算、逐食物估重查表和电子秤遮挡实验。">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="assets/plate.webp">
-  <link rel="stylesheet" href="style.css?v=joint-2">
+  <link rel="stylesheet" href="style.css?v=film-fb5df783">
   <script defer src="assets/results.js?v=joint-2"></script>
-  <script defer src="app.js?v=joint-2"></script>
+  <script defer src="app.js?v=film-fb5df783"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -51,7 +51,7 @@
         <p>从一张照片估算热量、重量和三大营养素。<br class="wide">我们用 1,354 张餐图，比较两库联合训练的效果。</p>
         <div class="actions">
           <a href="#explore" class="cta"><svg class="icon"><use href="#scan"/></svg>体验估算</a>
-          <button class="watch" data-play><svg class="icon"><use href="#play"/></svg>早期短片<span>01:16</span></button>
+          <button class="watch" data-play><svg class="icon"><use href="#play"/></svg>观看短片<span>01:32</span></button>
         </div>
       </div>
       <div class="hero-visual">
@@ -229,11 +229,11 @@
   <section class="section wrap resources" id="resources" aria-labelledby="resources-title">
     <div class="heading"><div><div class="eyebrow">项目资料</div><h2 id="resources-title">继续了解 NutriScan</h2></div></div>
     <div class="materials">
-      <button class="poster" data-play aria-label="播放 NutriScan 项目短片，1 分 16 秒"><img src="assets/phone.webp" alt="" loading="lazy" width="1672" height="941"><span><svg class="icon"><use href="#play"/></svg>早期短片<small>01:16</small></span></button>
+      <button class="poster" data-play aria-label="播放 NutriScan 联合训练篇，1 分 32 秒"><img src="assets/joint-film.jpg" alt="" loading="lazy" width="1920" height="1080"><span><svg class="icon"><use href="#play"/></svg>播放短片<small>01:32</small></span></button>
       <div class="links">
         <a href="files/NutriScan-report.docx?v=joint-2" download><svg class="icon"><use href="#file"/></svg><span><strong>技术报告 · 25 页</strong><small>联合训练、拓展实验与消融分析 · DOCX</small></span><svg class="icon"><use href="#download"/></svg></a>
         <a href="files/NutriScan_demo.zip" id="tool" download><svg class="icon"><use href="#laptop"/></svg><span><strong>本地推理工具</strong><small>自选照片需运行 Python，首次下载约 94 MB 权重</small></span><svg class="icon"><use href="#download"/></svg></a>
-        <a href="files/NutriScan-intro.mp4" download><svg class="icon"><use href="#play"/></svg><span><strong>下载早期短片</strong><small>普通话旁白与中文字幕 · MP4</small></span><svg class="icon"><use href="#download"/></svg></a>
+        <a href="files/NutriScan-intro.mp4?v=fb5df783" download><svg class="icon"><use href="#play"/></svg><span><strong>下载联合训练篇</strong><small>1080p · 普通话旁白与中文字幕 · MP4</small></span><svg class="icon"><use href="#download"/></svg></a>
         <a href="https://github.com/YuryLee/NutriScan" target="_blank" rel="noopener"><svg class="icon"><use href="#github"/></svg><span><strong>GitHub 仓库</strong><small>查看实验代码、数据划分和复算步骤</small></span></a>
       </div>
     </div>
@@ -243,14 +243,14 @@
   <div class="wrap foot-row">
     <div class="foot-brand"><a class="brand" href="#home"><img width="33" height="33" src="assets/mark.svg" alt="">NutriScan</a><p>深度学习课程小组项目 · <a href="https://github.com/YuryLee/NutriScan/blob/main/REPORT-early.md">早期六种方法归档</a></p></div>
     <div class="sources"><p>实拍样例来自 <a target="_blank" rel="noopener" href="https://github.com/google-research-datasets/Nutrition5k">Nutrition5k</a>（Thames 等，<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）与 <a target="_blank" rel="noopener" href="https://doi.org/10.57760/sciencedb.28012">DFood-TJ</a>（CC0）。照片经格式转换，实验标记叠加显示。</p>
-      <p>封面、手机与油滴特写由 AI 生成，旁白由 Qwen3-TTS 合成。模型估算图中食物，实际摄入量取决于食用分量。</p>
+      <p>封面餐图与手机示意镜头由 AI 生成，旁白由 Qwen3-TTS 合成。模型估算图中食物，实际摄入量取决于食用分量。</p>
     </div>
   </div>
 </footer>
 <dialog id="cinema" aria-label="NutriScan 项目短片">
   <button class="close" data-close aria-label="关闭短片"><svg class="icon"><use href="#x"/></svg></button>
-  <video id="film" controls playsinline preload="none" poster="assets/phone.webp" aria-label="NutriScan 一张餐照能估准多少，含中文字幕"><source src="files/NutriScan-intro.mp4" type="video/mp4"></video>
-  <div class="film-row"><span id="film-state" role="status">早期实验短片 · 最新指标见主实验</span><a href="files/NutriScan-zh.srt" download>字幕 SRT</a><a href="files/NutriScan-intro.mp4" download>下载 MP4</a></div>
+  <video id="film" controls playsinline preload="none" poster="assets/joint-film.jpg" aria-label="NutriScan 联合训练篇，普通话旁白与中文字幕"><source src="files/NutriScan-intro.mp4?v=fb5df783" type="video/mp4"></video>
+  <div class="film-row"><span id="film-state" role="status">NutriScan · 联合训练篇　01:32</span><a href="files/NutriScan-zh.srt?v=7ee490b5" download>字幕 SRT</a><a href="files/NutriScan-intro.mp4?v=fb5df783" download>下载 MP4</a></div>
 </dialog>
 <dialog id="hero-dialog" class="sheet" aria-labelledby="hero-title">
   <button class="close" data-close aria-label="关闭"><svg class="icon"><use href="#x"/></svg></button>
@@ -267,6 +267,6 @@
   </div>
   <div id="guess-result" aria-live="polite"></div><button class="cta" id="reveal-guess">揭晓结果</button>
 </dialog>
-<noscript>请启用 JavaScript 查看交互实验。<a href="files/NutriScan-intro.mp4">直接播放短片</a></noscript>
+<noscript>请启用 JavaScript 查看交互实验。<a href="files/NutriScan-intro.mp4?v=fb5df783">直接播放短片</a></noscript>
 </body>
 </html>

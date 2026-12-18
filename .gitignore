@@ -100,6 +100,7 @@ rerun*/
 # Public showcase samples, embedded downloads and README cover
 !/docs/assets/*.webp
 !/docs/assets/relative-depth.png
+!/docs/assets/joint-film.jpg
 !/docs/assets/rgb_view.png
 !/docs/assets/sensor_view.png
 !/docs/files/NutriScan-intro.mp4
