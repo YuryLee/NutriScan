@@ -21,6 +21,10 @@ python cafe_study/predict_items.py --run cafe_study/metrics --items '{"杂粮饭
 | 拓展实验 | [食物与克数](metrics/foods.csv) · [逐轮结果](metrics/lookup_epochs.csv) · [单项与多项](metrics/meal_size.csv) · [测试遮挡](metrics/lookup_display.csv) |
 | 单库与深度、不同微调范围、公开对照 | [子集消融](metrics/ablations.csv) · [早期基线](metrics/earlier_methods.csv) |
 
+### 同步展示页
+
+运行 `python cafe_study/site_data.py` 从本版工作簿生成网页数据与指标 CSV。发布前运行 `python cafe_study/site_data.py --check` 检查是否同步。主实验和作者参照使用各自的有效图，拓展实验使用共同有效图，分别对应表 7 和表 11。样例与猜热量使用“逐图预测”，估重明细使用“逐项贡献”。秤屏分析的单张示例来自交叉推理记录，整体误差来自“秤屏四组合”。深度对照使用表 16 的单库子集。
+
 ## 2　准备数据与训练环境
 
 按[环境与权重、生成数据清单](../RUNNING.md)准备 Nutrition5k、DFood-TJ、固定版本 Qwen3.5-9B 和依赖。训练 ResNet-50 用 torchvision 的 ImageNet-1K V2 初始化。仅复跑联合训练不需要发布的餐食回归权重。使用 Python 3.10、PyTorch 2.10.0 和 Transformers 5.3.0，训练 Qwen 需要支持 BF16 的 CUDA 设备。每个 D 组单轮可训练参数检查点约 1.86 GiB，请预留 15 轮文件、恢复状态、像素缓存与基座空间。

@@ -43,7 +43,7 @@ python cafe_study/predict_items.py --run cafe_study/metrics --items '{"杂粮饭
 
 **[下载单文件网页](https://github.com/YuryLee/NutriScan/releases/download/showcase-v1/NutriScan.html) · [1080p 短片（76 秒）](https://github.com/YuryLee/NutriScan/releases/download/showcase-v1/NutriScan-intro-1080p.mp4) · [网页源码](docs/) · [全部下载与剪辑素材](https://github.com/YuryLee/NutriScan/releases/tag/showcase-v1)**
 
-展示页的样例回放、视频和离线单页保留早期六种方法的结果。旧实验使用过 656 张中餐图的原始评估区，当前主实验只采用其中 477 张去重图。[早期报告](REPORT-early.md) · [早期深度实验](RGBD.md) · [早期三域指标](NutriScan_VLM/three_domain_study/comparison/metrics.csv)
+[在线展示页](https://yurylee.github.io/NutriScan/)的样例与交互图表来自本版工作簿。上方 showcase-v1 离线单页与短片保留早期六种方法的结果。旧实验使用过 656 张中餐图的原始评估区，当前主实验只采用其中 477 张去重图。[早期报告](REPORT-early.md) · [早期深度实验](RGBD.md) · [早期三域指标](NutriScan_VLM/three_domain_study/comparison/metrics.csv)
 
 | 要查看的实验 | 代码与结果 |
 |---|---|
