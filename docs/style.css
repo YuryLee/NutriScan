@@ -151,6 +151,19 @@ th:first-child{text-align:left}
 
 /* Shared-cohort comparison */
 .results{background:var(--panel)}
+.joint-study{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:clamp(32px,6vw,88px)}
+.joint-study table{width:100%;text-align:right;border-collapse:collapse}
+.joint-study caption{text-align:left;color:var(--soft);padding-bottom:12px;font-size:.94rem}
+.joint-study th,.joint-study td{border-bottom:1px solid #cbdace;padding:12px 0}
+.joint-study th{font-weight:560}
+.joint-study th:first-child{text-align:left}
+.joint-study small{color:var(--soft);margin-left:.4em;font-weight:420}
+.joint-study td:last-child{color:var(--green);font-weight:740}
+.joint-study p{margin-top:14px;color:var(--soft);line-height:1.75}
+.joint-study strong{color:var(--green)}
+.joint-note{padding-bottom:clamp(38px,5vw,72px);border-bottom:1px solid #cbdace;margin-bottom:clamp(38px,5vw,72px)}
+@media(max-width:880px){.joint-study{grid-template-columns:1fr}}
+@media(max-width:480px){.joint-study small{display:block;margin-left:0}.joint-study table{font-size:.95rem}}
 .domain-tabs{display:flex;gap:36px;align-items:center;border-bottom:1px solid #cbdace;margin-bottom:34px}
 .domain-tabs button{color:var(--soft);font-weight:520;font-size:1.04rem;position:relative;padding:0 2px 14px}
 .domain-tabs button[aria-pressed=true],.domain-tabs button:hover{color:var(--green)}

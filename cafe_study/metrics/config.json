@@ -1,0 +1,38 @@
+{
+  "mode": "full",
+  "task": "joint",
+  "visual_tokens": 100,
+  "cache_relative_error": 0.0,
+  "seed": 42,
+  "epochs": 15,
+  "batch": 32,
+  "world": 3,
+  "microbatch": 11,
+  "autocast": "bf16",
+  "optimizer": "Adam",
+  "grad_clip": 1.0,
+  "gradient_checkpoint": true,
+  "objective": "Token CE on food name and gram JSON plus EOS, no meal totals",
+  "training_sha256": "bb759c437abbcb35bc24101f94fb2cb01c776da944875515c98847ba616bdcea",
+  "split_lock": "711550ebcd3cb5a30bc85b5b82f18038b28d3de201bc92739258bd9074ab4f7a",
+  "base_sha256": "d0883072e01861ed0b2d47be3c16c36a8e81c224c7ffaa310c6558fb3f932b05",
+  "peft_version": "0.18.1",
+  "torch": "2.10.0+cu128",
+  "lora_r": 16,
+  "lora_alpha": 32,
+  "target": ".*language_model\\.layers\\.\\d+\\.(self_attn\\.(?:q_proj|k_proj|v_proj|o_proj)|linear_attn\\.(?:in_proj_qkv|in_proj_z|in_proj_b|in_proj_a|out_proj)|mlp\\.(?:up_proj|down_proj|gate_proj))",
+  "learning_rates": {
+    "language": 0.0001,
+    "merger": 1e-05,
+    "full": 2e-06
+  },
+  "counts": {
+    "language": 43278336,
+    "merger": 40119040,
+    "full": 415891440
+  },
+  "rank0_adam": false,
+  "prompt": "Identify the foods and estimate their individual edible weights from this single meal photo. Use Chinese dish names for Chinese meals and English ingredient names for other meals. Merge repeated names. Return only one JSON object mapping each food name to its grams, in descending weight order. Round to 0.1 g. Do not include totals or nutrients.",
+  "answers_sha256": "e49349ef049c8d8159370dce6675e31b3850a09fd03a3b3c3c1c009885201091",
+  "max_tokens": 321
+}

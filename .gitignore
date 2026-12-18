@@ -104,3 +104,19 @@ rerun*/
 !/docs/files/NutriScan_demo.zip
 !/docs/files/NutriScan-metrics.csv
 !/NutriScan_deliverables/NutriScan-cover.jpg
+
+# Joint RGB study. Keep model checkpoints and generated experiments local.
+/cafe_runs/
+/cafe_runs_new/
+/runs/
+!/NutriScan_deliverables/NutriScan-report.pdf
+!/NutriScan_deliverables/NutriScan-results.xlsx
+!/docs/files/NutriScan-report.pdf
+!/docs/files/NutriScan-results.xlsx
+!/cafe_study/dfood_displays.csv
+!/cafe_study/readouts.csv
+!/cafe_study/metrics/*.csv
+!/cafe_study/metrics/config.json
+!/cafe_study/metrics/densities.json
+!/cafe_study/metrics/selected.json
+!/cafe_study/metrics/weight_audit.json

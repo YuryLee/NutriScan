@@ -1,5 +1,7 @@
 # 运行 NutriScan 实验
 
+> 第 1、2 节也用于本版的依赖与数据准备。后续六种方法为早期对照。联合训练、合并测试集选轮与拓展实验见[本版运行说明](cafe_study/README.md)。
+
 命令默认从仓库根目录执行。只查看结果可以直接打开 [三域指标 CSV](NutriScan_VLM/three_domain_study/comparison/metrics.csv)，无需安装模型环境。
 
 ## 环境和权重

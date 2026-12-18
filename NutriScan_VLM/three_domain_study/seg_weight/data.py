@@ -3,6 +3,7 @@ from collections import defaultdict, Counter
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from zipfile import ZipFile
+import argparse
 import csv
 import hashlib
 import io
@@ -33,8 +34,9 @@ def read_table(z,n):
         w.close()
 def pad_mask(im,side):
     return ImageOps.pad(im,(side,side),method=Image.Resampling.NEAREST,color=0)
-def main():
-    assert (STAGE/'verified').read_text().strip()=='9be5ff1324e0e1db6d320a22cd75e469'
+def main(items_only=False):
+    if not items_only:
+        assert (STAGE/'verified').read_text().strip()=='9be5ff1324e0e1db6d320a22cd75e469'
     assert hashlib.md5(DENS.read_bytes()).hexdigest()=='bd3045278be348211ba9ebaca02454e0'
     den={}
     for r in read_table(DENS,'DFoodTJ-Nutr/density.xlsx'):
@@ -54,6 +56,9 @@ def main():
         assert abs(sum(source_items[r['dish_id']].values())-float(r['mass']))<0.0001
     dump('density.json',den)
     dump('train_items.json',source_items)
+    if items_only:
+        print(f"Prepared {len(source_items)} training meals and {len(den)} per-gram densities.")
+        return
     bypixel=defaultdict(list)
     for r in rows(CH/'image_fingerprints.csv'):
         bypixel[r['pixel_sha256']].append('dfood_%06d'%int(r['source_image_number']))
@@ -103,4 +108,8 @@ def main():
             'max_instances_paired':mx,'match':'EXIF-oriented decoded RGB, prefixed width & height, SHA-256; no filename-based matches',
             'official_seg_md5':'9be5ff1324e0e1db6d320a22cd75e469','official_density_md5':'bd3045278be348211ba9ebaca02454e0'})
     print((HERE/'alignment_audit.json').read_text())
-if __name__=='__main__':main()
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--items-only', action='store_true',
+                        help='Prepare food names, weights and density tables without segmentation files.')
+    main(items_only=parser.parse_args().items_only)

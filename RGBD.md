@@ -1,5 +1,7 @@
 # 深度图如何参与餐食营养估算
 
+> 本页记录早期深度对照。Qwen D 解冻整个视觉编码器后的 RGB-D 结果见[实验汇总](REPORT.md)和[消融指标](cafe_study/metrics/ablations.csv)。
+
 **Qwen3.5-9B 零样本估算整餐热量时，单张 RGB 在两个食堂和中餐测试中均取得最低 MAE。** 保持双图提示相同，把全黑图替换成对应的深度图，四行热量差的 95% 区间均跨零。Nutrition5k 使用传感器实测深度，DFood-TJ 只提供彩色餐照，中餐实验使用从同一张餐照推算的相对深度。
 
 使用 Nutrition5k 的 RealSense 原始深度图，按餐号与 RGB 配对。原实验中的 2,595 张第一食堂训练图全部有可解码深度。第一食堂 649 张测试图中有一个官方深度文件为 0 字节，各项配对实验统一剔除该餐；第二食堂 228 张全部保留。两个测试集最终分别有 648、228 个餐号，各跨 80、32 个采集日。DFood-TJ 的营养压缩包只提供照片与营养表，本次真实 RGB-D 评测覆盖上述两个食堂。[Nutrition5k 深度格式](https://github.com/google-research-datasets/Nutrition5k#overhead-rgb-d-images)

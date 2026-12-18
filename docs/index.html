@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#081e17">
   <title>NutriScan · 一张餐照，能估准多少？</title>
-  <meta name="description" content="在 1,533 张餐图上对比 ResNet-50 与 Qwen3.5-9B，切换实拍样例、分割结果和遮挡实验，看看一张照片能告诉我们什么。">
+  <meta name="description" content="在 1,354 张餐图上比较联合训练的 ResNet-50 与 Qwen3.5-9B，查看整餐估算、逐食物估重查表和电子秤遮挡实验。">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="assets/plate.webp">
   <link rel="stylesheet" href="style.css">
@@ -48,7 +48,7 @@
       <div class="hero-copy">
         <div class="eyebrow">AI 餐食营养估算</div>
         <h1 id="headline">一张餐照，<br><em>能估准多少？</em></h1>
-        <p>从一张照片估算热量、重量和三大营养素。<br class="wide">我们用 1,533 张餐图，对比了 6 种估算方法。</p>
+        <p>从一张照片估算热量、重量和三大营养素。<br class="wide">我们用 1,354 张餐图，比较两库联合训练的效果。</p>
         <div class="actions">
           <a href="#explore" class="cta"><svg class="icon"><use href="#scan"/></svg>体验估算</a>
           <button class="watch" data-play><svg class="icon"><use href="#play"/></svg>观看短片<span>01:16</span></button>
@@ -86,7 +86,7 @@
         <div id="picks" class="picks" role="group" aria-label="选择测试集餐照"></div>
       </div>
       <div class="estimate">
-        <div class="line-label"><label for="model">估算方法</label><span>已保存的测试结果</span></div>
+        <div class="line-label"><label for="model">估算方法</label><span>早期六种方法的样例回放</span></div>
         <div class="select-wrap">
           <select id="model">
             <option value="joint">Qwen3.5-9B · 两库联合 LoRA</option>
@@ -113,11 +113,32 @@
     </div>
     <p class="note"><svg class="icon"><use href="#info"/></svg><span>这里回放真实测试结果，标注来自数据集。要用自己的餐照做预测，可下载<a href="#tool">本地推理工具</a>。</span></p>
   </section>
-  <section class="section results" id="results" aria-labelledby="results-title">
+  <section class="section results" id="results" aria-labelledby="joint-title">
     <div class="wrap">
       <div class="heading">
-        <div><div class="eyebrow">实验结果</div><h2 id="results-title">换个场景，谁估得更准？</h2></div>
-        <a class="text-button" href="files/NutriScan-metrics.csv" download><svg class="icon"><use href="#download"/></svg>下载指标 CSV</a>
+        <div><div class="eyebrow">主实验 · 两库联合训练</div><h2 id="joint-title">直接估算整餐，误差有多大？</h2></div>
+        <a class="text-button" href="files/NutriScan-report.pdf"><svg class="icon"><use href="#file"/></svg>阅读技术报告</a>
+      </div>
+      <div class="joint-study">
+        <table>
+          <caption>热量平均绝对误差（kcal） · 越低越好</caption>
+          <thead><tr><th scope="col">测试场景</th><th scope="col">ResNet-50</th><th scope="col">Qwen D</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">第一食堂 <small>649 张</small></th><td>52.21</td><td>43.80</td></tr>
+            <tr><th scope="row">第二食堂 <small>228 张</small></th><td>97.47</td><td>77.73</td></tr>
+            <tr><th scope="row">中餐 <small>477 张</small></th><td>56.92</td><td>37.17</td></tr>
+          </tbody>
+        </table>
+        <div>
+          <h3>五项综合误差降低 26.5%</h3>
+          <p>两种模型都用 4,258 张餐图训练。Qwen D 在三个场景的热量、重量和三大营养素上均有更低的误差。按训练集标准差归一化后，综合分从 0.2809 降至 0.2065。</p>
+          <p><strong>拓展实验</strong>　让 Qwen D 先列出食物和克数，再查表求和。中餐单菜图的热量误差从 24.18 降至 13.72 kcal，多菜图则从 90.79 升至 103.05 kcal。</p>
+        </div>
+      </div>
+      <p class="note joint-note"><svg class="icon"><use href="#info"/></svg><span>测试集参与选轮，成绩可能偏乐观。部分中餐图可见电子秤读数。<a href="files/NutriScan-results.xlsx" download>下载五项误差与逐图结果</a></span></p>
+      <div class="heading">
+        <div><div class="eyebrow">早期实验 · 六种方法同图对比</div><h2 id="results-title">换个场景，谁估得更准？</h2></div>
+        <a class="text-button" href="files/NutriScan-metrics.csv" download><svg class="icon"><use href="#download"/></svg>下载早期指标 CSV</a>
       </div>
       <div class="domain-tabs" role="group" aria-label="切换测试集">
         <button data-domain="cafe1">第一食堂</button><button data-domain="cafe2">第二食堂</button><button data-domain="dfood" aria-pressed="true">中餐</button><button data-domain="dfood_clean">中餐去重</button>
@@ -203,7 +224,7 @@
     <div class="materials">
       <button class="poster" data-play aria-label="播放 NutriScan 项目短片，1 分 16 秒"><img src="assets/phone.webp" alt="" loading="lazy" width="1672" height="941"><span><svg class="icon"><use href="#play"/></svg>观看短片<small>01:16</small></span></button>
       <div class="links">
-        <a href="files/NutriScan-report.docx" download><svg class="icon"><use href="#file"/></svg><span><strong>技术报告初稿</strong><small>方法、评测与误差分析 · DOCX</small></span><svg class="icon"><use href="#download"/></svg></a>
+        <a href="files/NutriScan-report.docx" download><svg class="icon"><use href="#file"/></svg><span><strong>技术报告 · 25 页</strong><small>联合训练、拓展实验与消融分析 · DOCX</small></span><svg class="icon"><use href="#download"/></svg></a>
         <a href="files/NutriScan_demo.zip" id="tool" download><svg class="icon"><use href="#laptop"/></svg><span><strong>本地推理工具</strong><small>自选照片需运行 Python，首次下载约 94 MB 权重</small></span><svg class="icon"><use href="#download"/></svg></a>
         <a href="files/NutriScan-intro.mp4" download><svg class="icon"><use href="#play"/></svg><span><strong>下载项目短片</strong><small>普通话旁白与中文字幕 · MP4</small></span><svg class="icon"><use href="#download"/></svg></a>
         <a href="https://github.com/YuryLee/NutriScan" target="_blank" rel="noopener"><svg class="icon"><use href="#github"/></svg><span><strong>GitHub 仓库</strong><small>查看实验代码、数据划分和复算步骤</small></span></a>
