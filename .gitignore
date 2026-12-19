@@ -118,6 +118,9 @@ rerun*/
 !/docs/files/NutriScan-results.xlsx
 !/cafe_study/dfood_displays.csv
 !/cafe_study/readouts.csv
+!/cafe_study/holdout_data/roster.csv
+!/cafe_study/holdout_results/*.csv
+!/cafe_study/holdout_results/validation-curves.png
 !/cafe_study/metrics/*.csv
 !/cafe_study/metrics/config.json
 !/cafe_study/metrics/densities.json

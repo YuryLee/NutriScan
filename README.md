@@ -1,62 +1,54 @@
-# NutriScan 餐食营养估算
+# NutriScan · 单图餐食营养估算
 
-一张餐照能估准多少热量？我们在 Nutrition5k 和 DFood-TJ 上联合训练 ResNet-50 与 Qwen3.5-9B，用 1,354 张餐图评估整餐的热量、重量、蛋白质、碳水化合物和脂肪。**主实验直接预测五项总量，拓展实验先列出食物和克数，再查营养表。**
+[交互网页](https://yurylee.github.io/NutriScan/?v=val-1219) · [观看 92 秒短片](https://yurylee.github.io/NutriScan/?v=val-1219#film) · [完整报告 PDF](NutriScan_deliverables/NutriScan-report.pdf) · [Word](NutriScan_deliverables/NutriScan-report.docx) · [实验工作簿](NutriScan_deliverables/NutriScan-results.xlsx)
 
-**[技术报告 PDF · 25 页](NutriScan_deliverables/NutriScan-report.pdf) · [下载 Word](https://raw.githubusercontent.com/YuryLee/NutriScan/main/NutriScan_deliverables/NutriScan-report.docx) · [下载 Excel · 20 张表](https://raw.githubusercontent.com/YuryLee/NutriScan/main/NutriScan_deliverables/NutriScan-results.xlsx) · [在线读结果](REPORT.md) · [展示网页](https://yurylee.github.io/NutriScan/) · [观看宣传片（1 分 32 秒）](https://yurylee.github.io/NutriScan/?v=fb5df783#film)**
+从一张 RGB 餐照估算热量、重量、蛋白质、碳水化合物和脂肪。网页可以切换 5 张实际测试餐图和 4 种方法，查看各项误差，或者先猜热量再揭晓模型和标注。
 
-## 主实验 · 两库联合训练
+[![NutriScan 验证集选轮篇，点击观看](NutriScan_deliverables/NutriScan-cover.jpg)](https://yurylee.github.io/NutriScan/?v=val-1219#film)
 
-表中前三列为热量 MAE（kcal）。SD-NMAE 先将各项 MAE 除以该项的联合训练集标准差，再对五项和三个测试集分别等权平均。各列均越低越好。
+## 验证集选轮版
 
-| 单张 RGB 输入 | 第一食堂 | 第二食堂 | DFood-TJ | SD-NMAE |
+| 数据来源 | 训练 | 验证 | 测试 | 主实验共同有效 |
 |---|---:|---:|---:|---:|
-| Qwen3.5-9B 零样本 | 99.22 | 108.79 | 121.89 | 0.4951 |
-| ResNet-50 联合训练 | 52.21 | 97.47 | 56.92 | 0.2809 |
-| **Qwen3.5-9B D 联合微调** | **43.80** | **77.73** | **37.17** | **0.2065** |
+| Nutrition5k 第一食堂 | 2,417 | 324 | 503 | 500 |
+| Nutrition5k 第二食堂 | 0 | 0 | 228 | 227 |
+| DFood-TJ 中餐 | 1,449 | 214 | 477 | 475 |
+| 合计 | 3,866 | 538 | 1,208 | 1,202 |
 
-两组联合模型从通用预训练参数独立开始，训练图为第一食堂 2,595 张和中餐 1,663 张。D 组更新完整视觉编码器、连接层和语言 LoRA。与联合 ResNet-50 相比，D 组在三组的全部 15 项 MAE 上更低，综合误差下降 **26.5%**。
+第一食堂取官方俯拍测试清单与可用图像的交集，验证图按采集日从训练侧留出。第二食堂只做外部测试。中餐按参与者划分，主实验遮挡可定位的电子秤读数，保留原图作为消融。
 
-> 两组联合模型均有 649、228、477 张有效输出。零样本各有 646、226、472 张。原验证集已并回测试集，三个测试集都参与选轮，结果有乐观偏差。中餐照片还可能露出电子秤读数。[同图比较](cafe_study/metrics/matched.csv) · [秤屏四组合](cafe_study/metrics/display.csv)
+两种联合模型从通用权重开始，均按两组验证集的平均 SD-NMAE 选择第 13 轮。零样本没有训练和选轮。早期探索使用过部分测试照片。这一版不使用测试结果选轮。
 
-## 拓展实验 · 识别食物、估重和查表
+## 主实验
 
-我们用同一批训练图微调另一份 Qwen D，让模型生成名称和克数。程序按每克营养密度求和，便于查看和修正单项贡献。查表法与直接法在 **1,353 张共同有效图**上的 SD-NMAE 分别为 **0.2282 和 0.2065**。
+下表在三种模型都有效的同一批 1,202 张图上比较。前三列数值是热量 MAE，单位为 kcal。最后一列是三个场景等权的五项标准化误差，越小越好。
 
-中餐的区别和菜品数量有关。按标注划分，384 张单菜图的热量 MAE 从 24.18 降至 13.72 kcal，93 张多菜图则从 90.79 升至 103.05 kcal。[方法与命令](cafe_study/ITEMS.md) · [分项指标](cafe_study/metrics/foods.csv) · [分组对照](cafe_study/metrics/meal_size.csv)
+| 模型 | 第一食堂 | 第二食堂 | 中餐 | SD-NMAE |
+|---|---:|---:|---:|---:|
+| Qwen3.5-9B 零样本 | 95.88 | 108.92 | 94.02 | 0.4388 |
+| ResNet-50 联合 | 61.00 | 86.96 | 53.50 | 0.3166 |
+| Qwen3.5-9B D 联合 | **46.15** | **80.48** | **45.32** | **0.2361** |
 
-从仓库根目录执行以下命令，只需 Python 标准库即可试算一份食物清单。图像推理另需训练权重。
+Qwen D 的三域综合分比联合 ResNet-50 低 **25.4%**。第二食堂的热量配对差值区间包含零。D 策略更新完整视觉编码器、连接层和语言 LoRA，语言主干冻结。
 
-```bash
-python cafe_study/predict_items.py --run cafe_study/metrics --items '{"杂粮饭":236}'
-```
+- **秤屏消融**　原图训练的 Qwen D 遇到遮挡测试图后，中餐重量 MAE 从 5.76 增至 32.30 g。训练时同样遮挡，误差降至 13.92 g。
+- **逐项查表**　两种方法都有效的 477 张中餐图上，直接法与查表法热量 MAE 为 45.16 和 43.03 kcal，差值区间包含零。两个食堂均为直接法误差较小。
+- **实测深度**　第一、第二食堂的双图 RGB-D 对照均未显示稳定的重量或热量改善。
 
-## 查看与复现实验
+[各项结果与消融](REPORT.md) · [训练与复核步骤](cafe_study/HOLDOUT.md) · [划分清单](cafe_study/holdout_data/roster.csv) · [分组结果 CSV](cafe_study/holdout_results/) · [选轮曲线](cafe_study/holdout_results/validation-curves.png)
 
-- [结果汇总](REPORT.md)列出全部五项误差、同图对照与局限。[实验指南](cafe_study/README.md)包含数据准备、训练、选轮和复核步骤。
-- [工作簿](NutriScan_deliverables/NutriScan-results.xlsx)保留本版逐图结果、逐项贡献和原始回答。修改“改克数试算”页的黄色单元格可查看估算变化。
-- [本地网页](nutriscan/)支持上传新照片。默认使用作者发布的 ResNet-50，逐菜框选使用 YOLOv8。网页里的分项分配和第 5.3 节 Qwen 查表是两套流程。
-- 原始数据、训练缓存、完整推理日志和模型权重需按[运行说明](RUNNING.md)自行准备或生成。
+## 课堂演示与下载
 
-## 宣传片 · 联合训练篇
+- [1080p 短片](https://github.com/YuryLee/NutriScan/releases/download/showcase-v3/NutriScan-intro-1080p.mp4) · [中文字幕](https://github.com/YuryLee/NutriScan/releases/download/showcase-v3/NutriScan-zh.srt) · [剪辑素材](https://github.com/YuryLee/NutriScan/releases/download/showcase-v3/NutriScan-edit-kit.zip)
+- [离线单页](https://github.com/YuryLee/NutriScan/releases/download/showcase-v3/NutriScan.html)可直接在浏览器打开。[网页压缩包](https://github.com/YuryLee/NutriScan/releases/download/showcase-v3/NutriScan-showcase.zip)需完整解压后打开 index.html。
+- [本地上传演示](https://github.com/YuryLee/NutriScan/releases/download/showcase-v3/NutriScan_demo.zip)使用课程参考项目的 ResNet-50 发布权重，首次运行需下载模型。在线页面展示已保存的测试预测。
+- [showcase-v3 发布页](https://github.com/YuryLee/NutriScan/releases/tag/showcase-v3)提供完整资料及文件校验值。
 
-[![NutriScan 联合训练篇，点击播放](NutriScan_deliverables/NutriScan-cover.jpg)](https://yurylee.github.io/NutriScan/?v=fb5df783#film)
-
-**[在线播放](https://yurylee.github.io/NutriScan/?v=fb5df783#film) · [下载 1080p MP4](https://github.com/YuryLee/NutriScan/releases/download/showcase-v2/NutriScan-intro-1080p.mp4) · [中文字幕 SRT](https://github.com/YuryLee/NutriScan/releases/download/showcase-v2/NutriScan-zh.srt) · [离线网页](https://github.com/YuryLee/NutriScan/releases/download/showcase-v2/NutriScan.html) · [剪辑素材与全部下载](https://github.com/YuryLee/NutriScan/releases/tag/showcase-v2) · [网页源码](docs/)**
-
-同一盘炒花菜，为什么遮住秤屏后，模型的估重会从 119 g 变成 260 g？短片用一个真实案例开场，随后比较 1,354 张测试图上的联合训练结果，展示中餐秤屏对照和逐菜估重查表。片尾扫码可直接参与猜热量。
-
-| 时间 | 内容 |
-|---|---|
-| 00:00 | 同一张照片的两次估重 |
-| 00:13 | 从一张图到五项估算，两库联合训练 |
-| 00:29 | 三个测试场景、综合误差与选轮限制 |
-| 00:46 | 477 张中餐图上的四种秤屏条件 |
-| 01:01 | 拓展实验，单菜和多菜查表的差异 |
-| 01:23 | 网页演示与体验二维码 |
-
-短片以 1080p、30 帧/秒制作，含普通话旁白和画内中文字幕。实拍样例来自 [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k)（Thames 等，CC BY 4.0）与 [DFood-TJ v3](https://doi.org/10.57760/sciencedb.28012)（CC0）。手机示意镜头由 AI 生成，语音使用 Qwen3-TTS 内置音色。
+实拍样例来自 [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k)（Thames 等，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）与 [DFood-TJ v3](https://doi.org/10.57760/sciencedb.28012)（CC0）。图片经格式转换、缩放、裁切或秤屏遮挡。封面餐图和手机镜头由 AI 生成，旁白由 Qwen3-TTS 合成。结果只描述画面中的食物。
 
 ## 早期实验归档
+
+[showcase-v2](https://github.com/YuryLee/NutriScan/releases/tag/showcase-v2) 保留了合并测试集选轮的旧实验。[旧版完整指标](https://github.com/YuryLee/NutriScan/blob/663993987e5bbc053115b4a5edd6a64ee774348a/REPORT.md)仅用于历史复核。
 
 [showcase-v1 离线单页、短片和剪辑素材](https://github.com/YuryLee/NutriScan/releases/tag/showcase-v1)保留了早期六种方法的结果。旧实验使用过 656 张中餐图的原始评估区，当前主实验只采用其中 477 张去重图。[早期报告](REPORT-early.md) · [早期深度实验](RGBD.md) · [早期三域指标](NutriScan_VLM/three_domain_study/comparison/metrics.csv)
 

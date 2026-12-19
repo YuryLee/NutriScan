@@ -1,6 +1,6 @@
-# 两库联合训练与复核
+# 历史实验 · 合并选轮的两库联合训练
 
-[主实验和拓展实验结果](../REPORT.md) · [技术报告](../NutriScan_deliverables/NutriScan-report.pdf) · [逐图工作簿](../NutriScan_deliverables/NutriScan-results.xlsx) · [指标目录](metrics/)
+> 当前实验采用独立验证集选轮，见[复现说明](HOLDOUT.md)和[现版报告](../REPORT.md)。以下命令和[旧版指标](metrics/)对应 [showcase-v2](https://github.com/YuryLee/NutriScan/releases/tag/showcase-v2)。
 
 所有命令从仓库根目录运行。只查看汇总可直接读 CSV。第 1 节可以在没有图片、GPU 和模型的电脑上运行。第 2 节以后用于重新训练，需要数据集和相应硬件。
 

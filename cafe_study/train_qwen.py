@@ -89,29 +89,46 @@ def load_weights(params, p):
 
 
 class Batches:
-    def __init__(self, mode, raw, proc, device, task="rgb", items=False):
+    def __init__(self, mode, raw, proc, device, task="rgb", items=False, study=None):
         self.device, self.mode, self.raw = device, mode, raw
         self.items = items
         self.task = task
         self.views = 2 if task == "sensor" else 1
-        meta = json.loads(
-            (CACHE / ("pixels.json" if mode == "full" else "ready.json")).read_text()
-        )
-        assert meta["train_sha256"] == digest(manifest("train")) and meta[
-            "base_sha256"
-        ] == digest(BASE_MODEL / "config.json")
+        self.use_pixels = mode == "full" or study is not None
+        if study:
+            from holdout_cache import get
+            from holdout import rows
+
+            data = get("rgb")
+            meta = dict(grid=[1, 20, 20])
+            expected = len(rows("joint_train" if task == "joint" else "train"))
+        else:
+            meta = json.loads(
+                (
+                    CACHE / ("pixels.json" if mode == "full" else "ready.json")
+                ).read_text()
+            )
+            assert meta["train_sha256"] == digest(manifest("train")) and meta[
+                "base_sha256"
+            ] == digest(BASE_MODEL / "config.json")
+            p = CACHE / {"top4": "early.pt", "full": "pixels.pt"}.get(mode, "late.pt")
+            data = torch.load(p, mmap=True, map_location="cpu", weights_only=True)
+            expected = 4258 if task == "joint" else 2595
         self.keys, self.answers, prompt = load_examples(
             train_path(task), proc.tokenizer, TASK if items else None
         )
-        assert prompt == (ITEM_PROMPT if items else PROMPT) and len(self.keys) == (
-            4258 if task == "joint" else 2595
+        assert (
+            prompt == (ITEM_PROMPT if items else PROMPT) and len(self.keys) == expected
         )
-        p = CACHE / {"top4": "early.pt", "full": "pixels.pt"}.get(mode, "late.pt")
-        data = torch.load(p, mmap=True, map_location="cpu", weights_only=True)
         self.n_rgb = len(data["ids"])
         assert self.keys[: self.n_rgb] == data["ids"]
         if task != "rgb":
-            if items:
+            if study:
+                extra = get(
+                    "sensor" if task == "sensor" else ("mask" if study.mask else "raw")
+                )
+                extra["values"] = extra["pixels"]
+            elif items:
                 cache = EXP / "cache/joint_pixels.pt"
                 assert read_json(cache.with_suffix(".json")) == read_json(
                     EXT / "joint_pixels.json"
@@ -131,7 +148,7 @@ class Batches:
             else collate
         )
         ins = self.collate(proc, [get_images(self.keys[0], task)])
-        if mode == "full":
+        if self.use_pixels:
             self.primary = data["pixels"]
             self.grid = ins.image_grid_thw[:1].to(device)
             assert self.grid.tolist() == [meta["grid"]]
@@ -164,6 +181,25 @@ class Batches:
         )
         self.position = positions.to(device)
         self.tokens = tokens.to(device)
+        self.compact_embeddings = None
+        if study and os.environ.get("NUTRI_COMPACT_EMBEDDINGS") == "1":
+            # Input embeddings are frozen and untied. Copy exactly the rows that
+            # occur in this training set. Keep the full output vocabulary.
+            embed = raw.get_input_embeddings()
+            assert not embed.weight.requires_grad
+            assert (
+                raw.get_output_embeddings().weight.data_ptr() != embed.weight.data_ptr()
+            )
+            ids, remap = torch.unique(tokens, return_inverse=True)
+            with torch.no_grad():
+                self.compact_embeddings = embed(ids.to(device)).contiguous()
+                self.remapped = remap.to(device)
+                assert torch.equal(
+                    F.embedding(self.remapped[0], self.compact_embeddings),
+                    embed(self.tokens[0]),
+                )
+                embed.cpu()
+                torch.cuda.empty_cache()
         self.labels = labels.to(device)
         self.proc = proc
         # Right padding is strictly after all scored tokens in the causal model.
@@ -186,7 +222,7 @@ class Batches:
         else:
             v = self.primary[indices]
         h = v.flatten(0, 1).to(self.device)
-        if self.mode == "full":
+        if self.use_pixels:
             out = tower(h, grid_thw=self.grid.repeat(b, 1), return_dict=True)
             return out.pooler_output.view(len(indices), 100 * self.views, -1)
         if self.mode == "top4":
@@ -199,7 +235,14 @@ class Batches:
     def forward(self, indices):
         b = len(indices)
         width = max(self.lengths[i] for i in indices) if self.items else self.width
-        embeds = self.raw.get_input_embeddings()(self.tokens[indices, : self.n + width])
+        if self.compact_embeddings is None:
+            embeds = self.raw.get_input_embeddings()(
+                self.tokens[indices, : self.n + width]
+            )
+        else:
+            embeds = F.embedding(
+                self.remapped[indices, : self.n + width], self.compact_embeddings
+            )
         images = self.visual(indices)
         # Preserve the boundary tokens between the RGB and depth image spans.
         z = embeds.index_copy(1, self.slots, images.to(embeds.dtype))
@@ -293,19 +336,23 @@ def atomic_save(path, value):
 
 def train(mode, args, device, rank, world):
     task = args.task
-    weights, out = locations(task, mode)
-    if args.items:
-        assert task == "joint" and mode == "full" and EXT.name == "balanced"
-        weights, out = weights.with_name(EXP.name), EXP
-    if task == "rgb":
-        out = RUN / mode
+    study = getattr(args, "study", None)
+    if study:
+        weights, out = study.weights, study.out
+    else:
+        weights, out = locations(task, mode)
+        if args.items:
+            assert task == "joint" and mode == "full" and EXT.name == "balanced"
+            weights, out = weights.with_name(EXP.name), EXP
+        if task == "rgb":
+            out = RUN / mode
     if (out / "completed.json").is_file():
         return
     out.mkdir(parents=True, exist_ok=True)
     weights.mkdir(parents=True, exist_ok=True)
     model, raw, groups, params = setup(mode, device)
     proc = load_processor(BASE_MODEL)
-    data = Batches(mode, raw, proc, device, task, args.items)
+    data = Batches(mode, raw, proc, device, task, args.items, study)
     with torch.autocast("cuda", dtype=torch.bfloat16):
         err = data.check()
     if not args.no_checkpoint:
@@ -333,7 +380,7 @@ def train(mode, args, device, rank, world):
         gradient_checkpoint=not args.no_checkpoint,
         objective="token CE on JSON and EOS, local sums divided by global token count",
         training_sha256=digest(train_path(task)),
-        split_lock=digest(EXT / "split/lock.json"),
+        split_lock=digest(study.lock if study else EXT / "split/lock.json"),
         base_sha256=digest(BASE_MODEL / "config.json"),
         peft_version=peft.__version__,
         torch=torch.__version__,
@@ -344,6 +391,8 @@ def train(mode, args, device, rank, world):
         counts={n: sum(p.numel() for p in ps) for n, ps in groups.items()},
         rank0_adam=central,
     )
+    if study:
+        cfg.update(protocol="validation_only", variant=study.name, mask=study.mask)
     if args.items:
         cfg.update(
             prompt=ITEM_PROMPT,
@@ -360,6 +409,8 @@ def train(mode, args, device, rank, world):
             weights / "resume.pt", map_location="cpu", weights_only=True, mmap=True
         )
         assert obj["mode"] == mode
+        if study:
+            assert obj["study"] == (study.name, cfg["split_lock"])
         history = obj["history"]
         load_weights(params, weights / f"epoch_{len(history):02d}.pt")
         if not central or rank == 0:
@@ -480,7 +531,12 @@ def train(mode, args, device, rank, world):
             save_csv(out / "training.csv", history)
             atomic_save(
                 weights / "resume.pt",
-                dict(opt=opt.state_dict(), history=history, mode=mode),
+                dict(
+                    opt=opt.state_dict(),
+                    history=history,
+                    mode=mode,
+                    **({"study": (study.name, cfg["split_lock"])} if study else {}),
+                ),
             )
         if world > 1:
             dist.barrier()

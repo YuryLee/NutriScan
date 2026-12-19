@@ -3,10 +3,14 @@
   const $ = selector => document.querySelector(selector)
   const $$ = selector => [...document.querySelectorAll(selector)]
   const { samples, hero, score, oil, scale, depth } = window.NUTRISCAN
+  // A previous showcase used visible scale readings for the same sample IDs.
+  samples.forEach(s => {
+    if (s.photo.startsWith('assets/')) s.photo += '?v=val-1219'
+  })
   const names = ['热量', '重量', '蛋白质', '碳水', '脂肪']
   const labels = { cafe1:'第一食堂', cafe2:'第二食堂', dfood:'中餐' }
   const methods = {
-    released:'ResNet-50 · 作者权重', resnet:'ResNet-50 · 联合训练',
+    resnet:'ResNet-50 · 联合训练',
     zero:'Qwen 9B · 零样本', joint:'Qwen D · 直接预测', lookup:'Qwen D · 估重查表'
   }
   const units = index => index === 0 ? 'kcal' : 'g'
@@ -75,7 +79,7 @@
     if(film.ended) film.currentTime=0
     // Direct links may require a tap to start sound on mobile.
     film.play().catch(err => {
-      if(err.name==='NotAllowedError')filmState.textContent='联合训练篇 · 点击播放键观看'
+      if(err.name==='NotAllowedError')filmState.textContent='验证集选轮篇 · 点击播放键观看'
     })
   }
   $$('[data-play]').forEach(btn=>btn.addEventListener('click',openFilm))
@@ -120,7 +124,7 @@
     if(picture.getAttribute('src')!==s.photo) picture.setAttribute('src',s.photo)
     picture.alt=s.title+'，来自'+labels[s.domain]+'的测试图'
     $('#sample-name').textContent=s.title
-    $('#source-tag').textContent=s.domain==='dfood'?'DFood-TJ · 中餐':'Nutrition5k · '+labels[s.domain]
+    $('#source-tag').textContent=s.domain==='dfood'?'DFood-TJ · 已遮挡秤屏':'Nutrition5k · '+labels[s.domain]
     $('#main-photo').title=s.id
     $('#energy').innerHTML=
       '<div><small>预测热量</small><strong>'+fmt(y[0],1)+' <em>kcal</em></strong></div>'+
@@ -139,12 +143,12 @@
     renderMeal()
     if(model.value==='lookup' && matchMedia('(max-width:760px)').matches) $('#parts').scrollIntoView({block:'nearest'})
   })
-  // Table 7 uses per-model counts. Table 11 uses the intersection for both models.
+  // Each comparison uses its own precomputed, explicitly labeled cohort.
   let domain='dfood', metric=0, study='main'
   const metrics=[...names, 'SD-NMAE']
   const descriptions={
-    cafe1:'Nutrition5k 第一食堂，按参考项目重建划分。',
-    cafe2:'Nutrition5k 第二食堂，参与选轮，没有参与训练。',
+    cafe1:'Nutrition5k 第一食堂，官方俯拍测试清单与现有餐图的交集。',
+    cafe2:'Nutrition5k 第二食堂，只做跨食堂测试。',
     dfood:'DFood-TJ 去重后保留 10 名测试参与者，均未出现在训练集中。'
   }
   function chart(){
@@ -172,12 +176,14 @@
     const detail=labels[domain]+'的'+(standard?' SD-NMAE':' '+metrics[metric]+' MAE')+'，'+comparison+
       (diff<0?'低 ':'高 ')+fmt(Math.abs(diff),precision)+(unit?' '+unit:'')+'。'
     const foot=domain==='dfood' && paired && metric===0?'按参与者重抽样的 95% 区间包含零，优势仍有不确定性。':
-      domain==='dfood' && metric===1?'部分餐图可见秤屏，遮挡后的变化见下方实验。':''
+      domain==='cafe2' && !paired && metric===0?'两种联合模型的配对差值区间包含零。':domain==='dfood' && metric===1?'遮挡读数后仍保留秤体和餐具。':''
     $('#takeaway').innerHTML='<span class="winner">本组误差最低</span><strong>'+fmt(low,precision)+' <em>'+unit+'</em></strong><b>'+methods[winner]+'</b><p>'+detail+foot+'</p>'
     const count=group.joint.count
     const sampleNote=paired
-      ? '表 11 · 两种方法共同评分 '+count+' 张。'+(count<c.n?'有 '+(c.n-count)+' 张查表回答无法解析，配对时两种方法同时排除。':'')
-      : '表 7 · 两组联合模型和作者权重各评分 '+count+' 张，零样本有效 '+group.zero.count+' 张。'
+      ? '直接预测与查表共同有效 '+count+' 张。'
+      : study==='available'
+        ? 'ResNet-50、Qwen D 和零样本分别有效 '+group.resnet.count+'、'+count+'、'+group.zero.count+' 张。'
+        : '其中三种方法均有效的 '+count+' 张用于对比。'
     $('#cohort').textContent=descriptions[domain]+'输入 '+c.n+' 张。'+sampleNote
   }
   $('#metric-tabs').innerHTML=metrics.map((name,i)=>'<button data-metric="'+i+'">'+name+'</button>').join('')
@@ -187,7 +193,7 @@
   // Counterfactual examples
   controls('case',key=>$$('.case').forEach(el=>el.hidden=el.id!=='case-'+key))
   const readout=(label,number,unit)=>'<div><small>'+label+'</small><strong>'+number+' <em>'+unit+'</em></strong></div>'
-  let training='visible', test='visible'
+  let training='masked', test='masked'
   function updateScale(){
     const state=scale.cases[training+'_'+test], mask=$('#mask')
     mask.hidden=test!=='masked'
@@ -196,9 +202,9 @@
     $('#scale-output').innerHTML=state.mass+' <em>g</em>'
     $('#scale-truth').textContent='标注 '+scale.truth+' g'
     $('#scale-stats').innerHTML=readout('平均重量误差',fmt(state.mae),'g')+readout('平均热量误差',fmt(state.kcal),'kcal')
-    $('#scale-info').textContent=training==='visible'
-      ? '固定原图训练的模型，仅在测试时遮住秤屏，重量误差从 5.27 g 升至 34.05 g。'
-      : '遮挡训练后，遮挡测试图上的重量误差降至 14.08 g。餐具和秤体仍然可见。'
+    $('#scale-info').textContent='有效 '+state.valid+' / 477 张。'+(training==='visible'
+      ? '固定原图训练的模型，仅在测试时遮住秤屏，重量误差从 5.76 g 升至 32.30 g。'
+      : '遮挡训练后，遮挡测试图上的重量误差降至 13.92 g。餐具和秤体仍然可见。')
   }
   controls('training',key=>{training=key;updateScale()})
   controls('mask',key=>{test=key;updateScale()})

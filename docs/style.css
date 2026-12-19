@@ -1,5 +1,5 @@
-@font-face{font-family:DM;src:url("assets/dm.woff2") format("woff2");font-weight:100 1000;font-display:swap}
-@font-face{font-family:Noto;src:url("assets/sans.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:DM;src:url("assets/dm.woff2?v=val-1219") format("woff2");font-weight:100 1000;font-display:swap}
+@font-face{font-family:Noto;src:url("assets/sans.woff2?v=val-1219") format("woff2");font-weight:100 900;font-display:swap}
 :root{--pine:#071e17;--ink:#112b21;--soft:#52665c;--stroke:#dce5dd;--green:#17643c;--lime:#c5fb63;--panel:#f1f5f0;--width:1232px;--gutter:7.45vw;--radius:22px;--font:DM,Noto,"PingFang SC","Microsoft Yahei",sans-serif;font-family:var(--font);font-size:100%;color:var(--ink);scroll-behavior:smooth;scroll-padding-top:18px}
 *,*::before,*::after{box-sizing:border-box}
 body,p,h1,h2,h3,figure,ul,ol{margin:0}
@@ -555,4 +555,15 @@ noscript{position:fixed;left:12px;bottom:12px;background:white;padding:12px;box-
 }
 @media(max-width:355px){
   #metric-tabs{grid-template-columns:repeat(3,1fr);border-radius:18px}
+}
+
+.joint-study tfoot{font-variant-numeric:tabular-nums;font-weight:630}
+.joint-study tfoot :is(th,td){border:0;padding-top:16px}
+.chart-switches{flex-wrap:wrap}
+.links a{padding-block:14px}
+@media(max-width:520px){.joint-study table{font-size:.86rem}.joint-study caption{font-size:.84rem}.joint-study th,.joint-study td{vertical-align:middle}.chart-switches .soft-tabs button{min-width:0;font-size:.82rem}}
+@media(max-width:375px){
+  .results .heading>.text-button{position:static;padding:6px 0 0}
+  .results .heading{margin-bottom:18px}
+  .joint-study :is(th,td){padding-inline:2px;font-size:.794rem}
 }
