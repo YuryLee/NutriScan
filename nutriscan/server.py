@@ -5,6 +5,8 @@ import math
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlsplit, parse_qs
+from report import MODELS, benchmarks
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -110,15 +112,16 @@ def estimate(data, mime):
     return values
 
 
-def local_prediction(data):
+def local_prediction(data, regressor=None, meal=None):
+    regressor = regressor or estimator
     try:
-        values = estimator.predict(data)
+        values = regressor.predict(data) if meal is None else dict(meal)
     except (OSError, ValueError, Image.DecompressionBombError):
         raise ValueError("无法读取照片，请使用 3200 万像素以内的 JPG、PNG 或 WebP。") from None
     values["carbs"] = values.pop("carb")
     if not all(math.isfinite(values[field]) for field in FIELDS):
         raise ValueError("模型输出无效，请更换照片。")
-    dishes = locate(data, detector, estimator)
+    dishes = locate(data, detector, regressor)
     # Crop regression is scale-sensitive. Only use relative scores to allocate
     # the whole-plate estimate between detected regions.
     for field in FIELDS:
@@ -147,17 +150,27 @@ class Handler(BaseHTTPRequestHandler):
         self.send_body(code, json.dumps(payload, ensure_ascii=False).encode(), "application/json; charset=utf-8")
 
     def do_GET(self):
-        if self.path == "/api/status":
-            self.send_json(200, {"configured": bool(estimator or (ENDPOINT and MODEL)), "model": "ResNet-50" if estimator else MODEL})
-        elif self.path in ASSETS:
-            filename, mime = ASSETS[self.path]
+        path = urlsplit(self.path).path
+        if path == "/api/status":
+            key = "r_author" if estimator else "remote"
+            label = MODELS[key] if estimator else MODEL
+            self.send_json(200, {"configured": bool(estimator or (ENDPOINT and MODEL)),
+                                 "model": label, "models": {key: label}, "default_model":key,
+                                 "benchmarks": benchmarks(), "benchmark_models": MODELS})
+        elif path in ASSETS:
+            filename, mime = ASSETS[path]
             self.send_body(200, (STATIC / filename).read_bytes(), mime)
         else:
             self.send_json(404, {"error": "页面不存在。"})
 
     def do_POST(self):
-        if self.path != "/api/estimate":
+        request = urlsplit(self.path)
+        if request.path != "/api/estimate":
             self.send_json(404, {"error": "接口不存在。"})
+            return
+        key = "r_author" if estimator else "remote"
+        if parse_qs(request.query).get("model",[key]) != [key]:
+            self.send_json(400, {"error":"此实例未启用该模型。"})
             return
         if estimator is None and not (ENDPOINT and MODEL):
             self.send_json(503, {"error": "尚未配置模型推理服务。"})
@@ -176,7 +189,7 @@ class Handler(BaseHTTPRequestHandler):
             return
         if estimator is not None:
             try:
-                self.send_json(200, local_prediction(data))
+                self.send_json(200, dict(local_prediction(data), model_id=key, model=MODELS[key]))
             except ValueError as error:
                 self.send_json(400, {"error": str(error)})
             return
@@ -191,7 +204,7 @@ class Handler(BaseHTTPRequestHandler):
         if prediction is None:
             self.send_json(422, {"error": "未能识别餐食，请换一张清晰的餐盘照片。"})
             return
-        self.send_json(200, prediction)
+        self.send_json(200, dict(prediction, model_id=key, model=MODEL, regions="remote"))
 
 
 if __name__ == "__main__":

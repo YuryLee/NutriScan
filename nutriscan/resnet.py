@@ -14,6 +14,7 @@ import numpy as np
 import torch
 from PIL import Image, ImageOps, UnidentifiedImageError
 from torchvision import models, transforms
+from runtime_paths import REPO
 
 ROOT = Path(__file__).resolve().parent
 WEIGHT_NAME = "resnet50_nutrition_.pth"
@@ -58,13 +59,27 @@ def weights_for(override):
 
 
 class Estimator:
-    def __init__(self, weights):
-        scaler = json.loads((ROOT / "scaler.json").read_text(encoding="utf-8"))
-        self.fields = scaler["features"]
+    def __init__(self, weights, *, joint=False):
+        state = torch.load(weights, map_location="cpu", weights_only=True)
+        if joint:
+            scaler = state
+            self.fields = scaler["targets"]
+            cfg = json.loads(weights.with_name("config.json").read_text())
+            if (cfg["name"] != "r_mask" or not cfg["mask"] or state["epoch"] != 13
+                    or cfg["protocol"] != "validation_only"
+                    or any(cfg[k] != state[k] for k in ("targets", "mean", "scale"))):
+                raise ValueError("Unexpected joint ResNet checkpoint")
+            state = state["state_dict"]
+        else:
+            file = ROOT / "scaler.json"
+            if not file.is_file():
+                file = REPO / "NutriScan_baseline/reference/scaler.json"
+            scaler = json.loads(file.read_text(encoding="utf-8"))
+            self.fields = scaler["features"]
         self.mean, self.scale = np.array(scaler["mean"]), np.array(scaler["scale"])
         self.model = models.resnet50(weights=None)
         self.model.fc = torch.nn.Linear(self.model.fc.in_features, len(self.fields))
-        self.model.load_state_dict(torch.load(weights, map_location="cpu", weights_only=True))
+        self.model.load_state_dict(state)
         self.model.eval()
         self.preprocess = transforms.Compose([
             transforms.Resize((224, 224)), transforms.ToTensor(),
@@ -83,6 +98,5 @@ class Estimator:
         tensor = self.preprocess(image).unsqueeze(0)
         with self.lock:
             output = self.model(tensor)[0].numpy()
-        output *= self.scale
-        output += self.mean
+        output = output * self.scale + self.mean
         return {k: float(v) for k, v in zip(self.fields, output)}

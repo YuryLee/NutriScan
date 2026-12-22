@@ -15,7 +15,7 @@
 <section class="welcome" aria-labelledby="welcome-title">
   <div class="welcome-top">
     <span class="wordmark"><img class="brand-mark" width="39" height="39" src="/mark.svg" alt="">NutriScan</span>
-    <nav aria-label="首页导航"><button id="welcome-history">历史记录</button><button id="welcome-compare">模型对比</button></nav>
+    <nav aria-label="首页导航"><button data-guide aria-haspopup="dialog">使用指南</button><button id="welcome-history">历史记录</button><button id="welcome-compare">模型对比</button></nav>
   </div>
   <div class="welcome-inner">
     <div class="welcome-copy">
@@ -39,12 +39,13 @@
 <main class="frame">
 <div id="analysis-view">
 <div class="workspace">
-<section class="panel"><h2>餐盘照片</h2>
+<section class="panel"><div class="result-head"><h2>餐盘照片</h2><button data-guide aria-haspopup="dialog">使用指南</button></div>
 <input id="photo" type="file" accept="image/jpeg,image/png,image/webp" hidden>
 <label for="photo" class="drop" tabindex="0" id="drop">
 <img id="preview" alt="已选餐盘照片" hidden>
-<span id="upload-copy"><span class="upload-icon" aria-hidden="true"><svg class="scan-icon"><use href="#scan"/></svg></span><strong>选择照片或拖放到这里</strong><small>JPG、PNG 或 WebP，最多 10 MB</small></span>
+<span id="upload-copy"><span class="upload-icon" aria-hidden="true"><svg class="scan-icon"><use href="#scan"/></svg></span><strong>选择照片或拖放到这里</strong><small>JPG、PNG 或 WebP，最多 10 MB · 照片将上传到服务器估算</small></span>
 </label>
+<div class="example-row"><label for="model-choice">推理模型</label><select id="model-choice" disabled><option>正在连接模型…</option></select></div>
 <div class="example-row"><label for="example-choice">样例餐图</label><select id="example-choice" aria-label="选择真实餐图" disabled>
   <optgroup label="Nutrition5k · 外部样例">
     <option value="fruit.png">苹果杏仁蔬果盘</option>
@@ -99,14 +100,25 @@
 </section>
 <section id="compare-view" hidden>
 <h1>模型对比</h1>
-<p class="dish-hint">实验平均绝对误差（MAE），越低越好。同一测试集内使用同一批有效 RGB 餐图评分。</p>
+<p class="dish-hint" id="compare-hint">正在读取主实验结果…</p>
 <label for="compare-set">测试集</label>
-<select id="compare-set"><option>Nutrition5k 第一食堂</option><option>Nutrition5k 第二食堂</option><option>DFood-TJ 中餐评估区</option></select>
+<select id="compare-set" disabled></select>
 <p id="compare-count" class="dish-hint" aria-live="polite"></p>
 <div class="compare-scroll" tabindex="0" role="region" aria-label="模型误差表"><table><thead>
-<tr><th scope="col">模型</th><th scope="col">热量（kcal）</th><th scope="col">重量（g）</th><th scope="col">蛋白质（g）</th><th scope="col">碳水（g）</th><th scope="col">脂肪（g）</th></tr>
+<tr id="compare-head"></tr>
 </thead><tbody id="compare-rows"></tbody></table></div>
-<p class="result-note">中餐集包含可见电子秤读数的照片，重量误差受该线索影响。数据来自 12 月 10 日实验汇总。</p>
+<p class="result-note">验证集选出的两个整餐模型均为第 13 轮，逐食材查表为第 5 轮。中餐实验遮挡可定位的电子秤读数。作者权重仅供试用。</p>
+<p class="result-note">SD-NMAE 将五项平均绝对误差分别除以联合训练集对应的标准差，再取平均。综合分对三个测试集等权平均。</p>
 </section>
 </main>
+<dialog id="guide" aria-labelledby="guide-title" class="panel">
+  <div class="result-head"><h2 id="guide-title">使用指南</h2><form method="dialog"><button class="secondary" autofocus>关闭</button></form></div>
+  <ol>
+    <li><strong>选一张餐照</strong><p>点「开始分析」，上传整盘入镜的俯拍照，再点「估算营养」。也可以直接选择样例餐图。</p></li>
+    <li><strong>比较同一餐</strong><p>先看整餐热量、重量和三大营养素。点营养素查看供能占比。切换推理模型会重新提交这张照片。</p></li>
+    <li><strong>逐项查看和修改</strong><p>选择「逐食材估重查表」，点「展开逐菜」。点选食物，修改菜名或克数并保存，系统会重新查表、汇总整餐。未匹配的食物会标注为训练集平均值。</p></li>
+    <li><strong>回看与评测</strong><p>「历史记录」保留本浏览器中的估算和修改。「模型对比」展示同一批测试餐图上的误差，数值越低越好。</p></li>
+  </ol>
+  <p class="result-note">照片会上传到推理服务。请使用不含个人信息的图片。食物识别与份量估计可能有误。</p>
+</dialog>
 </body></html>

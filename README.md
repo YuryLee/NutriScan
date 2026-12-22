@@ -39,6 +39,7 @@ Qwen D 的三域综合分比联合 ResNet-50 低 **25.4%**。第二食堂的热�
 
 ## 课堂演示与下载
 
+- [餐食分析网页使用指南](nutriscan/GUIDE.md) · [五模型服务与本地版部署](nutriscan/README.md) · [四种方法同图对比 CSV](cafe_study/holdout_results/demo_matched.csv)。五模型服务可上传自己的照片、切换模型、逐菜改克数再查表。服务需要单独启动。
 - [1080p 短片](https://github.com/YuryLee/NutriScan/releases/download/showcase-v3/NutriScan-intro-1080p.mp4) · [中文字幕](https://github.com/YuryLee/NutriScan/releases/download/showcase-v3/NutriScan-zh.srt) · [剪辑素材](https://github.com/YuryLee/NutriScan/releases/download/showcase-v3/NutriScan-edit-kit.zip)
 - [离线单页](https://github.com/YuryLee/NutriScan/releases/download/showcase-v3/NutriScan.html)可直接在浏览器打开。[网页压缩包](https://github.com/YuryLee/NutriScan/releases/download/showcase-v3/NutriScan-showcase.zip)需完整解压后打开 index.html。
 - [本地上传演示](https://github.com/YuryLee/NutriScan/releases/download/showcase-v3/NutriScan_demo.zip)使用课程参考项目的 ResNet-50 发布权重，首次运行需下载模型。在线页面展示已保存的测试预测。

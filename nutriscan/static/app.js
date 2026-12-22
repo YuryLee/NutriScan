@@ -2,6 +2,7 @@ const photo = document.querySelector('#photo');
 const preview = document.querySelector('#preview');
 const drop = document.querySelector('#drop');
 const run = document.querySelector('#run');
+const modelChoice = document.querySelector('#model-choice');
 const choice = document.querySelector('#example-choice');
 const example = document.querySelector('#example');
 const sample = document.querySelector('#sample');
@@ -14,7 +15,10 @@ let image;
 let previewUrl;
 let busy = false;
 let configured = false;
-let localModel = false;
+let models = {};
+let benchmarkModels = {};
+let benchmarks = [];
+let qwenReady = false;
 
 const ring = document.querySelector('#macro-ring');
 const macroChoices = [...document.querySelectorAll('.macro-choice')];
@@ -114,7 +118,7 @@ function selectImage(file) {
     return;
   }
   image = file;
-  sample.disabled = false;
+  sample.disabled = !configured;
   previewUrl = URL.createObjectURL(image);
   preview.src = previewUrl;
   preview.hidden = false;
@@ -169,7 +173,7 @@ sample.addEventListener('click', async () => {
   if (!record.data.dishes?.length && record.file && !record.data.regions && !record.corrected) {
     sample.disabled = true;
     try {
-      const data = await estimateFile(record.file);
+      const data = await estimateFile(record.file, record.data.model_id || 'r_author');
       if (record !== currentRecord) return;
       record.data.dishes = data.dishes;
       record.data.regions = data.regions;
@@ -194,49 +198,61 @@ function openRegions(record) {
   dishPanel.scrollIntoView({ block: 'nearest' });
 }
 
-async function estimateFile(file) {
-  const response = await fetch('/api/estimate', {
+async function estimateFile(file, key) {
+  const response = await fetch('/api/estimate?model=' + encodeURIComponent(key), {
     method: 'POST', headers: { 'Content-Type': file.type }, body: file,
   });
   const data = await response.json();
-  if (!response.ok) throw new Error(data.error);
+  if (!response.ok) throw new Error(data.error || '估算失败，请稍后重试。');
+  if (data.model_id !== key) throw new Error('推理模型与所选模型不一致，请重新估算。');
   return data;
 }
+
+modelChoice.addEventListener('change', () => {
+  if (busy) return;
+  if (image && currentRecord?.file) {
+    openAfterEstimate = modelChoice.value === 'q_items' && !dishPanel.hidden;
+    run.click();
+  } else {
+    status.textContent = image ? '点击「估算营养」开始分析。' : models[modelChoice.value] + ' 已选中';
+  }
+});
 
 let openAfterEstimate = false;
 run.addEventListener('click', async () => {
   if (!image || busy || !configured) return;
-  busy = run.disabled = choice.disabled = example.disabled = sample.disabled = true;
+  const key = modelChoice.value;
+  const isQwen = key.startsWith('q_');
+  busy = modelChoice.disabled = run.disabled = choice.disabled = example.disabled = sample.disabled = true;
   currentRecord = undefined;
   expandDishes(false);
   render();
   results.setAttribute('aria-busy', 'true');
-  status.textContent = '正在分析餐盘照片…';
+  status.textContent = isQwen && !qwenReady
+    ? '正在加载 Qwen 并分析餐图，首次使用可能需要 1–2 分钟。'
+    : models[key] + ' 正在分析餐图…';
+  const slow = setTimeout(() => {
+    status.textContent = isQwen ? 'Qwen 正在加载或排队，请稍候…' : '正在处理餐图，请稍候…';
+  }, 15000);
   try {
-    const data = await estimateFile(image);
+    const data = await estimateFile(image, key);
+    if (isQwen) qwenReady = true;
     const record = { data, file: image, source: previewUrl };
     showRecord(record);
     saveResult(record);
-    status.textContent = '估算完成。';
+    status.textContent = '估算完成。切换模型可重新估算这张照片。';
     if (openAfterEstimate) openRegions(record);
   } catch (error) {
-    status.textContent = error.message || '估算失败，请重试。';
+    status.textContent = error instanceof TypeError ? '无法连接推理服务，请稍后重试。' : error.message || '估算失败，请重试。';
   } finally {
+    clearTimeout(slow);
     openAfterEstimate = false;
-    busy = run.disabled = sample.disabled = false;
-    choice.disabled = example.disabled = !localModel;
+    busy = modelChoice.disabled = run.disabled = sample.disabled = false;
+    choice.disabled = example.disabled = !configured;
+    if (!historyView.hidden) refreshHistory();
     results.setAttribute('aria-busy', 'false');
   }
 });
-
-fetch('/api/status').then(response => response.json()).then(data => {
-  configured = data.configured;
-  localModel = data.model === 'ResNet-50';
-  choice.disabled = example.disabled = !localModel;
-  if (data.model === 'ResNet-50' && !image) status.textContent = 'ResNet-50 已就绪 · 本机估算整餐营养';
-  run.disabled = !configured || !image;
-  if (!configured && !status.textContent) status.textContent = '推理服务未配置，可先查看演示结果。';
-}).catch(() => { status.textContent = '无法连接本地推理服务。'; });
 
 const sampleDishes = [
   { name: '米饭', box: [.15, .21, .47, .57], calories: 220, mass: 165, protein: 4, carbs: 48, fat: 1, emoji: '🍚' },
@@ -255,7 +271,6 @@ const analysisTab = document.querySelector('#analysis-tab');
 const historyTab = document.querySelector('#history-tab');
 const historyList = document.querySelector('#history-list');
 const historyStatus = document.querySelector('#history-status');
-let historyUrl;
 
 function samplePicture() {
   const canvas = document.createElement('canvas');
@@ -298,29 +313,43 @@ function showRecord(record, activeIndex = 0) {
 
   hint.textContent = defaultHint;
   const { data, source, demo = false } = record;
+  const byFood = data.model_id === 'q_items';
+  crop.hidden = boxes.hidden = byFood;
+  info.style.gridColumn = byFood ? '1 / -1' : '';
+  dishImage.alt = byFood ? 'Qwen 估重所用的整餐照片' : '标注菜品的餐盘图';
   render(data, demo);
   if (record.corrected) {
-    mode.textContent = demo ? '演示 · 已修正' : '已手动修正';
+    mode.textContent = demo ? '演示 · 已修正' : (data.model || '结果') + ' · 已修正';
     note.textContent = '整餐数值已按逐菜营养变化调整。修改名称会保留原营养系数。';
   }
   if (record.lookup) {
     mode.textContent = record.corrected ? '逐食材查表 · 已修正' : data.model;
-    note.textContent = '克数和热量来自仓库保存的逐食材预测，框选区域为人工标注。点击估算营养可切换到 ResNet-50 整餐预测。';
+    note.textContent = '克数和热量来自仓库保存的逐食材预测，框选区域为人工标注。点击估算营养可查看所选模型的整餐预测。';
     if (record.corrected && data.protein === null) note.textContent = '已按修改后的份量重算热量和重量。逐项营养素缺少记录，已隐藏相应总值。';
   }
-  if (['reference', 'annotated'].includes(data.regions)) {
+  if (byFood) {
+    const unknown = data.dishes.filter(dish => dish.used_train_mean).length;
+    const message = record.corrected
+      ? '已按修改后的食物和克数重新查表并汇总。'
+      : 'Qwen 识别食物并估计克数，整餐营养由逐项查表结果相加得出。';
+    note.textContent = unknown
+      ? message + '有 ' + unknown + ' 项未匹配，已用训练集平均营养密度估算。'
+      : message + '点击「展开逐菜」查看明细。';
+    hint.textContent = '点选食物查看热量和营养素。修改名称或克数后，系统会重新查表并更新整餐结果。';
+  } else if (['reference', 'annotated'].includes(data.regions)) {
     hint.textContent = '历史人工标注，已手动修改。';
     note.textContent = '此记录含人工标注和修改。重新上传照片可查看模型输出。';
   } else if (data.regions === 'detector') {
-    hint.textContent = '点击食物框切换详情。YOLO 自动定位可能漏检或认错。各项数值按局部模型输出比例分配整餐估算，仅供粗略参考。';
-    note.textContent = '展开逐菜可查看自动标注和各区域详情。';
+    hint.textContent = '点击食物框切换详情。YOLO 定位食物，ResNet-50 估算各区域的相对占比，再按比例分配整餐数值。逐菜结果仅供参考。';
+    if (!record.corrected) note.textContent = '所选模型估算整餐。展开逐菜可查看 YOLO 标注和按比例分配的营养值。';
   }
   const dishes = data.dishes || [];
   if (!dishes.length || !source) {
-    if (!demo && !record.corrected) note.textContent = '点击「展开逐菜」识别当前图中的食物。';
+    if (!demo && !record.corrected) note.textContent = data.regions === 'detector'
+      ? '已估算整餐，YOLO 未检测到可单独展示的食物。' : '点击「展开逐菜」识别当前图中的食物。';
     return;
   }
-  document.querySelector('#dish-count').textContent = `${dishes.length} 道菜`;
+  document.querySelector('#dish-count').textContent = dishes.length + (byFood ? ' 项食物' : ' 道菜');
   expandDishes(Boolean(record.corrected || demo || record.lookup));
   boxes.replaceChildren();
   tabs.replaceChildren();
@@ -329,9 +358,11 @@ function showRecord(record, activeIndex = 0) {
     for (const group of [boxes, tabs]) {
       Array.from(group.children).forEach((button, i) => button.setAttribute('aria-pressed', String(index === i)));
     }
-    crop.setAttribute('aria-label', `${dish.name}的局部放大图`);
-    dishImage.onload = () => draw(dish.box);
-    draw(dish.box);
+    if (!byFood) {
+      crop.setAttribute('aria-label', `${dish.name}的局部放大图`);
+      dishImage.onload = () => draw(dish.box);
+      draw(dish.box);
+    }
     const title = document.createElement('h3');
     title.textContent = dish.name;
     const details = document.createElement('dl');
@@ -349,7 +380,10 @@ function showRecord(record, activeIndex = 0) {
     });
     const origin = document.createElement('p');
     origin.className = 'dish-hint';
-    if (Number.isFinite(dish.confidence)) {
+    if (byFood) {
+      const per100 = (100 * dish.calories / dish.mass).toLocaleString('zh-CN', { maximumFractionDigits: 1 });
+      origin.textContent = (dish.used_train_mean ? '名称未匹配，采用训练集平均值' : '营养成分表') + ' · 每 100 g 含 ' + per100 + ' kcal';
+    } else if (Number.isFinite(dish.confidence)) {
       origin.textContent = 'YOLO 检测置信度 ' + Math.round(dish.confidence * 100) + '%';
       if (!Number.isFinite(dish.mass)) origin.textContent += ' · 暂无单项估重';
     } else if (data.regions === 'reference') {
@@ -361,6 +395,13 @@ function showRecord(record, activeIndex = 0) {
   }
 
   dishes.forEach((dish, index) => {
+    const tab = document.createElement('button');
+    tab.textContent = byFood
+      ? dish.name + ' · ' + dish.mass.toLocaleString('zh-CN', { maximumFractionDigits: 1 }) + ' g'
+      : dish.name;
+    tab.addEventListener('click', () => activate(dish, index));
+    tabs.append(tab);
+    if (byFood) return;
     const [x1, y1, x2, y2] = dish.box;
     const box = document.createElement('button');
     const tag = document.createElement('span');
@@ -371,11 +412,8 @@ function showRecord(record, activeIndex = 0) {
       left: `${x1 * 100}%`, top: `${y1 * 100}%`,
       width: `${(x2 - x1) * 100}%`, height: `${(y2 - y1) * 100}%`,
     });
-    const tab = document.createElement('button');
-    tab.textContent = dish.name;
-    for (const button of [box, tab]) button.addEventListener('click', () => activate(dish, index));
+    box.addEventListener('click', () => activate(dish, index));
     boxes.append(box);
-    tabs.append(tab);
   });
   dishImage.onload = null;
   dishImage.src = source;
@@ -445,7 +483,8 @@ async function refreshHistory() {
       const label = document.createElement('span');
       label.textContent = record.lookup ? '苹果杏仁蔬果盘 · 逐食材查表' : record.demo ? '演示餐盘' : record.file?.name || '餐盘照片';
       const date = document.createElement('small');
-      date.textContent = new Date(record.createdAt).toLocaleString('zh-CN');
+      const model = record.data.model === 'ResNet-50' ? 'ResNet-50 · 作者权重' : record.data.model;
+      date.textContent = [model, record.corrected ? '已修正' : '', new Date(record.createdAt).toLocaleString('zh-CN')].filter(Boolean).join(' · ');
       label.append(date);
       const calories = document.createElement('strong');
       calories.textContent = `${record.data.calories.toLocaleString('zh-CN', { maximumFractionDigits: 1 })} kcal`;
@@ -458,31 +497,21 @@ async function refreshHistory() {
       }
       row.append(label, calories);
       row.disabled = busy;
-      row.addEventListener('click', async () => {
+      row.addEventListener('click', () => {
         if (busy) return;
-        if (record.file && !record.corrected && localModel &&
-            (record.lookup || ['reference', 'annotated'].includes(record.data.regions))) {
-          try {
-            record.data = await estimateFile(record.file);
-            record.lookup = false;
-          } catch {
-            historyStatus.textContent = '重新推理失败，请重试。';
-            return;
-          }
-        }
-        if (historyUrl) URL.revokeObjectURL(historyUrl);
-        historyUrl = record.file ? URL.createObjectURL(record.file) : undefined;
-        image = undefined;
-        run.disabled = true;
+        const key = record.data.model_id || (record.data.model === 'ResNet-50' ? 'r_author' : '');
+        if (models[key]) modelChoice.value = key;
+        image = record.file;
+        run.disabled = !configured || !image;
         if (previewUrl) URL.revokeObjectURL(previewUrl);
-        previewUrl = undefined;
-        const source = record.demo ? samplePicture() : historyUrl;
+        previewUrl = image ? URL.createObjectURL(image) : undefined;
+        const source = record.demo ? samplePicture() : previewUrl;
         preview.src = source;
         preview.hidden = false;
         document.querySelector('#upload-copy').hidden = true;
         showView(analysisView);
         showRecord({ ...record, source });
-        status.textContent = '正在查看历史结果。选择新照片可开始下一次分析。';
+        status.textContent = image ? '正在查看历史结果。切换模型将重新上传这张照片进行估算。' : '正在查看历史结果。';
       });
       historyList.append(row);
     }
@@ -495,6 +524,19 @@ analysisTab.addEventListener('click', () => showView(analysisView));
 historyTab.addEventListener('click', () => showView(historyView));
 compareTab.addEventListener('click', () => showView(compareView));
 
+async function updateFoods(record, index, replacement) {
+  const items = record.data.dishes.map(d => [d.name, d.mass]);
+  if (replacement) items[index] = [replacement.name, replacement.mass];
+  else items.splice(index, 1);
+  const response = await fetch('/api/recalculate', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(items),
+  });
+  const data = await response.json();
+  if (!response.ok || data.model_id !== 'q_items') throw new Error(data.error || '查表失败，请重试。');
+  return data;
+}
+
 function dishEditor(record, dish, index) {
   const form = document.createElement('form');
   form.className = 'dish-editor';
@@ -505,20 +547,44 @@ function dishEditor(record, dish, index) {
   `;
   const name = form.elements.dishName;
   const mass = form.elements.mass;
+  const remove = form.querySelector('button[type="button"]');
+  const byFood = record.data.model_id === 'q_items';
+  remove.disabled = byFood && record.data.dishes.length === 1;
   name.value = dish.name;
   mass.value = Number.isFinite(dish.mass) ? Number(dish.mass.toFixed(2)) : '';
   mass.disabled = !Number.isFinite(dish.mass) || dish.mass === 0;
   if (mass.disabled) mass.placeholder = '缺少原始份量';
 
-  function apply(replacement) {
-    for (const field of fields) {
-      if (!['annotated', 'reference'].includes(record.data.regions) && Number.isFinite(dish[field])) {
-        record.data[field] = Math.max(0, record.data[field] + (replacement?.[field] ?? 0) - dish[field]);
+  async function apply(replacement) {
+    if (byFood) {
+      const submit = form.querySelector('.primary');
+      if (submit.disabled) return;
+      submit.disabled = remove.disabled = true;
+      submit.textContent = '正在查表…';
+      try {
+        const updated = await updateFoods(record, index, replacement);
+        if (record !== currentRecord || !form.isConnected) return;
+        record.data = updated;
+      } catch (error) {
+        if (record !== currentRecord || !form.isConnected) return;
+        submit.disabled = false;
+        remove.disabled = record.data.dishes.length === 1;
+        submit.textContent = '保存修改';
+        name.setCustomValidity(error instanceof TypeError ? '查表服务连接失败，请重试。' : error.message);
+        name.reportValidity();
+        name.setCustomValidity('');
+        return;
       }
-    }
-    record.data.dishes.splice(index, 1, ...(replacement ? [replacement] : []));
-    if (record.lookup && replacement?.mass !== dish.mass) {
-      for (const field of ['protein', 'carbs', 'fat']) record.data[field] = null;
+    } else {
+      for (const field of fields) {
+        if (!['annotated', 'reference'].includes(record.data.regions) && Number.isFinite(dish[field])) {
+          record.data[field] = Math.max(0, record.data[field] + (replacement?.[field] ?? 0) - dish[field]);
+        }
+      }
+      record.data.dishes.splice(index, 1, ...(replacement ? [replacement] : []));
+      if (record.lookup && replacement?.mass !== dish.mass) {
+        for (const field of ['protein', 'carbs', 'fat']) record.data[field] = null;
+      }
     }
     record.corrected = true;
     showRecord(record, index);
@@ -537,62 +603,84 @@ function dishEditor(record, dish, index) {
       return;
     }
     const revised = { ...dish, name: revisedName };
-    if (!mass.disabled && mass.valueAsNumber !== Number(dish.mass.toFixed(2))) {
+    if (byFood) {
+      revised.mass = mass.valueAsNumber;
+    } else if (!mass.disabled && mass.valueAsNumber !== Number(dish.mass.toFixed(2))) {
       const ratio = mass.valueAsNumber / dish.mass;
       for (const field of fields) if (Number.isFinite(dish[field])) revised[field] = dish[field] * ratio;
       revised.mass = mass.valueAsNumber;
     }
     apply(revised);
   });
-  form.querySelector('button[type="button"]').addEventListener('click', () => apply(null));
+  remove.addEventListener('click', () => apply(null));
   return form;
 }
 
 const compareSet = document.querySelector('#compare-set');
 const compareRows = document.querySelector('#compare-rows');
-const modelNames = ['ResNet-50 作者权重', 'ResNet-50 中餐微调', 'Qwen3.5-9B 零样本',
-  'Qwen3.5-9B Nutrition5k LoRA', 'Qwen3.5-9B 两库联合 LoRA', 'Qwen3.5-9B 分割、估重与查表'];
-const benchmarks = [
-  { count: '646 / 649', rows: [
-    [47.65,30.69,4.29,4.90,3.57], [157.86,120.23,10.89,22.84,8.85],
-    [99.22,69.58,8.69,11.01,6.88], [60.35,36.31,5.24,5.16,4.53],
-    [58.07,35.48,4.96,4.89,4.47], [196.56,173.55,14.68,22.46,14.16],
-  ] },
-  { count: '226 / 228', rows: [
-    [87.27,70.89,9.78,10.79,6.80], [148.70,181.99,9.28,29.27,7.66],
-    [108.79,68.93,7.36,15.73,6.83], [84.58,36.56,6.42,8.81,6.01],
-    [84.71,37.15,6.59,8.60,5.93], [163.89,182.63,10.58,18.79,12.33],
-  ] },
-  { count: '651 / 656', rows: [
-    [162.74,126.54,10.79,28.53,9.56], [59.55,30.42,3.23,4.82,5.28],
-    [116.56,73.98,7.14,27.97,7.71], [112.81,73.78,6.02,18.54,6.90],
-    [49.33,8.51,2.51,3.66,4.28], [98.96,45.85,5.41,10.25,5.67],
-  ] },
-];
+const compareHint = document.querySelector('#compare-hint');
+const compareHead = document.querySelector('#compare-head');
+const compareCount = document.querySelector('#compare-count');
 
 function renderComparison() {
-  const { count, rows } = benchmarks[compareSet.selectedIndex];
-  document.querySelector('#compare-count').textContent = `共同评分图数 / 输入图数  ${count}`;
-  const minima = fields.map((_, column) => Math.min(...rows.map(row => row[column])));
-  compareRows.replaceChildren(...rows.map((values, index) => {
+  const { valid, total, rows } = benchmarks[compareSet.selectedIndex];
+  const summary = compareSet.selectedIndex === 0;
+  compareHint.textContent = summary
+    ? '三列热量误差均为 MAE（kcal）。切换测试集可查看重量和三大营养素误差。各项越低越好。'
+    : '前五项为平均绝对误差（MAE）。四种方法使用同一批有效餐图评分，各项越低越好。';
+  const columns = summary
+    ? ['第一食堂（kcal）', '第二食堂（kcal）', '中餐（kcal）', '综合 SD-NMAE']
+    : ['热量（kcal）', '重量（g）', '蛋白质（g）', '碳水（g）', '脂肪（g）', 'SD-NMAE'];
+  compareHead.replaceChildren(...['模型', ...columns].map(label => {
+    const th = document.createElement('th');
+    th.scope = 'col';
+    th.textContent = label;
+    return th;
+  }));
+  compareCount.textContent = '共同有效餐图 / 测试餐图  ' + valid.toLocaleString('zh-CN') + ' / ' + total.toLocaleString('zh-CN');
+  const minima = columns.map((_, c) => Math.min(...Object.values(rows).map(row => row[c])));
+  compareRows.replaceChildren(...Object.entries(rows).map(([key, values]) => {
     const row = document.createElement('tr');
+    row.dataset.model = key;
     const name = document.createElement('th');
     name.scope = 'row';
-    name.textContent = modelNames[index];
+    name.textContent = benchmarkModels[key];
     row.append(name);
-    values.forEach((value, column) => {
+    values.forEach((value, i) => {
       const cell = row.insertCell();
-      cell.textContent = value.toFixed(2);
-      if (value === minima[column]) {
+      cell.textContent = value.toFixed(i === values.length - 1 ? 4 : 2);
+      if (value === minima[i]) {
         cell.className = 'best';
-        cell.setAttribute('aria-label', `${cell.textContent}，该指标最低`);
+        cell.setAttribute('aria-label', cell.textContent + '，该指标最低');
       }
     });
     return row;
   }));
 }
 compareSet.addEventListener('change', renderComparison);
-renderComparison();
+
+fetch('/api/status').then(response => response.json()).then(data => {
+  models = data.models;
+  benchmarkModels = data.benchmark_models || models;
+  benchmarks = data.benchmarks;
+  compareSet.replaceChildren(...benchmarks.map((item, i) => new Option(item.label, i)));
+  compareSet.disabled = false;
+  renderComparison();
+  configured = data.configured;
+  qwenReady = data.qwen_ready;
+  modelChoice.replaceChildren(...Object.entries(models).map(([id, label]) => new Option(label, id)));
+  const current = currentRecord?.data;
+  const preset = new URLSearchParams(location.search).get('model');
+  const key = current?.model_id || (current?.model === 'ResNet-50' ? 'r_author' : preset);
+  modelChoice.value = Object.hasOwn(models, key) ? key : data.default_model;
+  modelChoice.disabled = choice.disabled = example.disabled = !configured;
+  if (!image && !current) status.textContent = '可切换推理模型，或选择样例餐图试用。';
+  run.disabled = !configured || !image;
+  sample.disabled = !configured || !(image || current);
+}).catch(() => {
+  modelChoice.replaceChildren(new Option('暂时无法连接'));
+  status.textContent = compareHint.textContent = '无法连接推理服务，请刷新页面重试。';
+});
 
 async function loadExample() {
   if (busy || choice.disabled) return;
@@ -610,7 +698,7 @@ async function loadExample() {
   } catch {
     status.textContent = '餐图载入失败，请重试。';
   } finally {
-    choice.disabled = example.disabled = busy || !localModel;
+    choice.disabled = example.disabled = busy || !configured;
   }
 }
 
@@ -619,6 +707,14 @@ example.addEventListener('click', loadExample);
 
 const welcome = document.querySelector('.welcome');
 const home = document.querySelector('#home');
+const guide = document.querySelector('#guide');
+for (const button of document.querySelectorAll('[data-guide]')) {
+  button.addEventListener('click', event => {
+    event.stopPropagation();
+    guide.showModal();
+  });
+}
+if (location.hash === '#guide') guide.showModal();
 welcome.addEventListener('click', event => {
   const button = event.target.closest('button');
   const view = button?.id === 'welcome-history' ? historyView

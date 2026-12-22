@@ -1,3 +1,17 @@
+/* Help uses the original panel, navigation and button styles. */
+#guide { width:min(570px,calc(100% - 32px)); max-height:88svh; color:var(--ink); margin:auto }
+#guide::backdrop { background:#081e1799 }
+#guide .result-head { align-items:center }
+#guide h2,#guide ol { margin:0 }
+#guide ol { padding:0; list-style:none; counter-reset:step }
+#guide li { position:relative; margin-top:18px; padding-left:40px; counter-increment:step }
+#guide li::before { content:counter(step); position:absolute; left:0; top:0; width:27px; height:27px; display:grid; place-items:center; background:var(--mint); color:var(--green); font-weight:700; border-radius:50% }
+#guide li p { color:var(--muted); font-size:.94rem; margin:4px 0 }
+#guide .result-note { border-top:1px solid var(--edge); padding-top:14px; margin-top:18px }
+#guide button,.result-head [data-guide] { min-height:32px; padding:4px 10px; font-size:.875rem; color:var(--green) }
+.result-head [data-guide] { background:var(--mint); border-radius:30px }
+@media(max-width:540px){.welcome-top nav button{padding-inline:4px;font-size:.78rem}}
+@media(max-width:390px){.welcome-top nav button{padding-inline:3px;font-size:.74rem}.welcome-top .wordmark{font-size:1rem;gap:4px}.welcome-top .brand-mark{width:24px;height:24px}}
 @font-face {
   font-family:DM;
   src:url("/dm.woff2") format("woff2");
