@@ -116,9 +116,17 @@
   <ol>
     <li><strong>选一张餐照</strong><p>点「开始分析」，上传整盘入镜的俯拍照，再点「估算营养」。也可以直接选择样例餐图。</p></li>
     <li><strong>比较同一餐</strong><p>先看整餐热量、重量和三大营养素。点营养素查看供能占比。切换推理模型会重新提交这张照片。</p></li>
-    <li><strong>逐项查看和修改</strong><p>选择「逐食材估重查表」，点「展开逐菜」。点选食物，修改菜名或克数并保存，系统会重新查表、汇总整餐。未匹配的食物会标注为训练集平均值。</p></li>
+    <li><strong>逐项查看和修改</strong><p id="guide-items">五模型版选择「逐食材估重查表」，点「展开逐菜」。点选食物，修改菜名或克数并保存，系统会重新查表、汇总整餐。未匹配的食物会标注为训练集平均值。</p></li>
     <li><strong>回看与评测</strong><p>「历史记录」保留本浏览器中的估算和修改。「模型对比」展示同一批测试餐图上的误差，数值越低越好。</p></li>
   </ol>
-  <p class="result-note">照片会上传到推理服务。请使用不含个人信息的图片。食物识别与份量估计可能有误。</p>
+  <details id="local-help">
+    <summary>下载到自己的电脑，如何运行？</summary>
+    <p>安装 64 位 Python 3.11，<a href="https://github.com/YuryLee/NutriScan/raw/refs/heads/main/docs/files/NutriScan-Local.zip" target="_blank" rel="noopener">下载本地版 ZIP</a> 并完整解压。模型需要由启动脚本加载，直接打开 HTML 无法估算。</p>
+    <p>Windows 双击 <code>start-windows.bat</code>。macOS 或 Linux 在解压目录打开终端，运行 <code>sh start.command</code>。首次联网安装依赖并下载模型，默认启用两种 ResNet-50。</p>
+    <p>保留终端窗口，浏览器会自动打开 <code>http://127.0.0.1:8765/</code>。按 Ctrl+C 结束。下次用同一脚本启动，已下载的模型可离线使用。</p>
+    <p>Linux 上有足够显存的 NVIDIA 显卡时，用 <code>python start.py --full</code> 启用五个模型。首次下载约 23.5 GB 模型。</p>
+    <p><a href="https://github.com/YuryLee/NutriScan/blob/main/nutriscan/README.md" target="_blank" rel="noopener">部署与离线使用说明</a> · <a href="https://huggingface.co/Lemma456/NutriScan" target="_blank" rel="noopener">Hugging Face 权重</a></p>
+  </details>
+  <p class="result-note">照片会发送到当前推理服务。请使用不含个人信息的图片。食物识别与份量估计可能有误。</p>
 </dialog>
 </body></html>

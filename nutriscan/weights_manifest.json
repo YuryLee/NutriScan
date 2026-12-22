@@ -1,0 +1,38 @@
+{
+  "models/r_mask/config.json": {
+    "size": 711,
+    "sha256": "d947c8429b503722acab4f7d52bd2ff4aa70cfb0449d4428a0be7da6ee9e89e0"
+  },
+  "models/r_mask/best.pt": {
+    "size": 94373421,
+    "sha256": "6e336abbf2b687680f0c0d11f698340203d19df3e4004f304ac08de3ca05a276"
+  },
+  "joint_items/densities.json": {
+    "size": 80241,
+    "sha256": "5db5c73ac9c72b048a91f3561d60a8a2ddbab4c2678e807a75a2819bff8207dc"
+  },
+  "models/q_mask/config.json": {
+    "size": 1181,
+    "sha256": "de9e62a4fda76d84acade22399e03be649044d6fff83b1a4907cab699958f00b"
+  },
+  "models/q_mask/evaluated.json": {
+    "size": 581,
+    "sha256": "8daf3737c4058f817c41e6ded7542a624a827ce94ab5ae6e82972f25973858d6"
+  },
+  "selected_weights/q_mask_epoch_13.pt": {
+    "size": 1997434760,
+    "sha256": "63b871b4bf6645bc03e8f38ee1b54a4716eafba7f010a26700e79c269d35c075"
+  },
+  "models/q_items/config.json": {
+    "size": 1648,
+    "sha256": "6b3e1a8e15b8efddd00f20df312681d4d65275a182f57be5a7f0658da6f189f7"
+  },
+  "models/q_items/evaluated.json": {
+    "size": 580,
+    "sha256": "e01364db2eed5358528b862616b9384cab68abfefe837622281c5fb08b70e6e9"
+  },
+  "selected_weights/q_items_epoch_05.pt": {
+    "size": 1997434760,
+    "sha256": "eefaa17d9756a684f31441f1bdbeb2e81d2dda295a0f7e9482c669f6ef9583a8"
+  }
+}

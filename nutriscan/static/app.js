@@ -661,6 +661,9 @@ compareSet.addEventListener('change', renderComparison);
 
 fetch('/api/status').then(response => response.json()).then(data => {
   models = data.models;
+  if (!models.q_items) {
+    document.querySelector('#guide-items').textContent = '点「展开逐菜」查看识别到的食物。当前服务未启用逐食材估重查表。如需更改菜名后重新查表，请使用五模型版。';
+  }
   benchmarkModels = data.benchmark_models || models;
   benchmarks = data.benchmarks;
   compareSet.replaceChildren(...benchmarks.map((item, i) => new Option(item.label, i)));

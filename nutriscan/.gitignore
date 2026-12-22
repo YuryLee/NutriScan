@@ -1,5 +1,7 @@
 .model/
 .venv/
+.venv-cpu/
+.venv-full/
 __pycache__/
 !static/*.png
 !static/*.webp

@@ -1,5 +1,6 @@
 # Install the CUDA versions of torch and torchvision per RUNNING.md first.
 -r ../requirements-qwen.txt
+socksio
 onnxruntime==1.19.2
 starlette>=0.40
 uvicorn>=0.30

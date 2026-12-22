@@ -4,6 +4,8 @@
 
 从一张 RGB 餐照估算热量、重量、蛋白质、碳水化合物和脂肪。网页可以切换 5 张实际测试餐图和 4 种方法，查看各项误差，或者先猜热量再揭晓模型和标注。
 
+**用自己的餐照试一试**　[下载本地版 ZIP](https://github.com/YuryLee/NutriScan/raw/refs/heads/main/docs/files/NutriScan-Local.zip) · [安装与启动](nutriscan/README.md) · [操作指南](nutriscan/GUIDE.md) · [Hugging Face 自训权重](https://huggingface.co/Lemma456/NutriScan)。解压后运行 `python start.py`，首次自动下载模型。普通电脑可用 CPU 跑两种 ResNet-50，有足够显存的 Linux 电脑可用 `python start.py --full` 启用全部五种模型。
+
 [![NutriScan 验证集选轮篇，点击观看](NutriScan_deliverables/NutriScan-cover.jpg)](https://yurylee.github.io/NutriScan/?v=val-1219#film)
 
 ## 验证集选轮版
@@ -42,7 +44,7 @@ Qwen D 的三域综合分比联合 ResNet-50 低 **25.4%**。第二食堂的热�
 - [餐食分析网页使用指南](nutriscan/GUIDE.md) · [五模型服务与本地版部署](nutriscan/README.md) · [四种方法同图对比 CSV](cafe_study/holdout_results/demo_matched.csv)。五模型服务可上传自己的照片、切换模型、逐菜改克数再查表。服务需要单独启动。
 - [1080p 短片](https://github.com/YuryLee/NutriScan/releases/download/showcase-v3/NutriScan-intro-1080p.mp4) · [中文字幕](https://github.com/YuryLee/NutriScan/releases/download/showcase-v3/NutriScan-zh.srt) · [剪辑素材](https://github.com/YuryLee/NutriScan/releases/download/showcase-v3/NutriScan-edit-kit.zip)
 - [离线单页](https://github.com/YuryLee/NutriScan/releases/download/showcase-v3/NutriScan.html)可直接在浏览器打开。[网页压缩包](https://github.com/YuryLee/NutriScan/releases/download/showcase-v3/NutriScan-showcase.zip)需完整解压后打开 index.html。
-- [本地上传演示](https://github.com/YuryLee/NutriScan/releases/download/showcase-v3/NutriScan_demo.zip)使用课程参考项目的 ResNet-50 发布权重，首次运行需下载模型。在线页面展示已保存的测试预测。
+- [早期单模型演示包](https://github.com/YuryLee/NutriScan/releases/download/showcase-v3/NutriScan_demo.zip)仅提供课程参考项目的 ResNet-50 发布权重入口。新部署请使用上方本地版 ZIP。
 - [showcase-v3 发布页](https://github.com/YuryLee/NutriScan/releases/tag/showcase-v3)提供完整资料及文件校验值。
 
 实拍样例来自 [Nutrition5k](https://github.com/google-research-datasets/Nutrition5k)（Thames 等，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)）与 [DFood-TJ v3](https://doi.org/10.57760/sciencedb.28012)（CC0）。图片经格式转换、缩放、裁切或秤屏遮挡。封面餐图和手机镜头由 AI 生成，旁白由 Qwen3-TTS 合成。结果只描述画面中的食物。

@@ -1,4 +1,5 @@
 # Local environments, cached weights, external sources, and run outputs
+/validation_runs/
 .env
 .env.*
 .venv/
@@ -105,6 +106,8 @@ rerun*/
 !/docs/assets/sensor_view.png
 !/docs/files/NutriScan-intro.mp4
 !/docs/files/NutriScan_demo.zip
+!/docs/files/NutriScan-Local.zip
+!/nutriscan/weights_manifest.json
 !/docs/files/NutriScan-metrics.csv
 !/NutriScan_deliverables/NutriScan-cover.jpg
 

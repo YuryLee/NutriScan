@@ -1,8 +1,19 @@
 # NutriScan 网页使用指南
 
-想快速看整餐的热量和营养素，保留默认的 **Qwen3.5-9B D · 联合微调**。如果只吃了一部分，或想看每种食物贡献了多少热量，选 **Qwen3.5-9B · 逐食材估重查表**。
+## 下载后在本机打开
 
-以下步骤适用于已启动的五模型服务。网页首页和餐盘照片旁都有「使用指南」。只看到一个推理选项时，请确认是否打开了[单模型本地版](README.md)。
+1. 安装 64 位 Python 3.11。Windows 用户安装时勾选 **Add Python to PATH**。下载 [NutriScan 本地版 ZIP](https://github.com/YuryLee/NutriScan/raw/refs/heads/main/docs/files/NutriScan-Local.zip)，完整解压到有写入权限的目录。打开包含 `start.py` 的文件夹。
+2. **普通电脑**用 CPU 版。Windows 双击 `start-windows.bat`。macOS 或 Linux 在此目录打开终端，运行 `sh start.command`。也可以运行 `python start.py`。首次安装依赖并下载约 204 MB 的模型，完成后可任选自训或作者版 ResNet-50。
+3. **需要 Qwen 时**，在 Linux 上运行 `python start.py --full`。需要一张空闲显存至少 28,000 MiB、计算能力不低于 8.0 的 NVIDIA 显卡。包含基座的模型文件共约 23.5 GB。启动器会自动获取[公开的自训权重](https://huggingface.co/Lemma456/NutriScan)和配套模型，无需手动复制文件。
+4. 保留终端窗口，浏览器会自动打开。若未打开请访问 <http://127.0.0.1:8765/>。直接双击 `static/index.html` 无法启动后端。结束后在终端按 Ctrl+C，下次用同一脚本或命令启动。
+
+本地启动器仅在自己的电脑上处理照片。首次准备好环境与模型后，可用 `python start.py --offline` 离线运行，五模型版再加 `--full`。[查看端口、离线准备和常见问题](README.md)。
+
+## 选择模型
+
+想快速看整餐的热量和营养素，CPU 版可保留默认的 **ResNet-50 · 联合训练**，五模型版可保留默认的 **Qwen3.5-9B D · 联合微调**。如果只吃了一部分，或想看每种食物贡献了多少热量，在五模型版选 **Qwen3.5-9B · 逐食材估重查表**。
+
+以下示例使用五模型版。CPU 版也能试用样例、上传自己的餐照、切换两种 ResNet-50、回看历史并查看四种方法的测试结果。网页首页和餐盘照片旁都有「使用指南」。
 
 ## 用一份午餐走完流程
 
@@ -41,6 +52,6 @@
 - SD-NMAE 将五项 MAE 分别除以联合训练集对应指标的标准差，再取平均。综合分对三个测试集等权平均。两个整餐训练模型取验证集选出的第 13 轮，查表模型取第 5 轮。
 - 中餐实验遮挡了能定位到的电子秤读数。网页按实际上传的图片推理，不自动遮挡新照片。用户修正的份量也不会进入评测。
 
-照片会发送到推理服务。请选用不含个人信息的图片。历史照片与结果保存在当前浏览器、当前站点的本地存储中，换设备或清除站点数据后无法回看。若 Qwen 正在排队，可以稍后再试或先体验 ResNet-50。
+使用远程部署的网页时，照片会发送到对应服务器。请选用不含个人信息的图片。历史照片与结果保存在当前浏览器、当前站点的本地存储中，换设备、换端口或清除站点数据后无法回看。若 Qwen 正在排队，可以稍后再试或先体验 ResNet-50。
 
-[查看逐域指标 CSV](../cafe_study/holdout_results/demo_matched.csv) · [部署与复核](README.md) · [实验划分与选轮](../cafe_study/HOLDOUT.md)
+[查看逐域指标 CSV](../cafe_study/holdout_results/demo_matched.csv) · [部署与复核](README.md) · [实验划分与选轮](https://github.com/YuryLee/NutriScan/blob/main/cafe_study/HOLDOUT.md)

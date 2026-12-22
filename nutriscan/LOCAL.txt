@@ -1,0 +1,33 @@
+NutriScan 本地餐食分析
+
+完整解压，安装 64 位 Python 3.11。Windows 安装时勾选 Add Python to PATH。
+先运行启动脚本，保留终端窗口，然后在浏览器访问 http://127.0.0.1:8765/
+直接双击 static/index.html 不能启动模型。
+
+普通电脑
+  Windows 双击 start-windows.bat。
+  macOS 和 Linux 在解压目录中打开终端，运行 sh start.command。
+  也可以使用 Python 3.10 至 3.12，在此目录运行 python start.py。
+
+五模型版
+  Linux 和 NVIDIA GPU，单卡至少 28000 MiB 空闲显存、计算能力 8.0 以上。
+  运行 python start.py --full，需能访问 Hugging Face。首次下载约 23.5 GB 模型。
+  第一次使用 Qwen 还需等待模型加载。默认 CPU 版只下载约 204 MB 模型。
+  安装 Python 依赖另需空间。首次使用请保持联网，公开模型无需登录。
+  只想使用 ResNet-50 作者权重时，可运行 python start.py --author-only。
+
+使用
+  点击「开始分析」，选择样例，或上传餐照并点击「估算营养」。
+  完成后切换推理模型即可重新估算同一张照片。
+  五模型版选择「逐食材估重查表」再按「展开逐菜」，可改克数、保存、重新查表。
+  「历史记录」保存在当前浏览器。「模型对比」展示四种方法的固定测试结果。
+
+结束与离线使用
+  按 Ctrl+C 停止服务。下次使用同一个启动脚本和模式即可。
+  也可运行 python start.py --offline，五模型版再加 --full。
+  如果端口被占用，运行 python start.py --port 8766 并打开 http://127.0.0.1:8766/。
+  本地模式只监听本机。不要删除环境文件夹及已下载的权重。
+
+操作图文与使用示例 https://github.com/YuryLee/NutriScan/blob/main/nutriscan/GUIDE.md
+部署与模型下载 https://github.com/YuryLee/NutriScan/blob/main/nutriscan/README.md
+自训权重 https://huggingface.co/Lemma456/NutriScan

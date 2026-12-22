@@ -27,7 +27,7 @@ from regions import load_detector, locate
 from resnet import Estimator, Image, torch, weights_for
 from gpu import Worker, WorkerError
 from nutrition import calculate
-from report import MODELS, benchmarks
+from report import MODELS as ALL_MODELS, benchmarks
 
 BIND = os.environ.get("NUTRISCAN_BIND", "127.0.0.1")
 PORT = int(os.environ.get("NUTRISCAN_PORT", "8765"))
@@ -37,7 +37,9 @@ slots = asyncio.BoundedSemaphore(MAX_PENDING)
 gpu_slots = asyncio.BoundedSemaphore(3)
 worker = Worker()
 comparison = benchmarks()
-DEFAULT = "q_mask"
+CPU_ONLY = os.environ.get("NUTRISCAN_CPU_ONLY") == "1"
+MODELS = {k: v for k, v in ALL_MODELS.items() if not CPU_ONLY or k.startswith("r_")}
+DEFAULT = "r_mask" if CPU_ONLY else "q_mask"
 headers = {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "DENY",
@@ -62,6 +64,7 @@ async def status(request):
             "model": MODELS[DEFAULT],
             "default_model": DEFAULT,
             "models": MODELS,
+            "benchmark_models": ALL_MODELS,
             "qwen_ready": worker.ready,
             "benchmarks": comparison,
         }
@@ -223,9 +226,9 @@ def build_app():
     return app
 
 
-if __name__ == "__main__":
+def run(app):
     uvicorn.run(
-        build_app(),
+        app,
         host=BIND,
         port=PORT,
         access_log=False,
@@ -235,3 +238,7 @@ if __name__ == "__main__":
         timeout_keep_alive=5,
         ws="none",
     )
+
+
+if __name__ == "__main__":
+    run(build_app())
