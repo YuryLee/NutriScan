@@ -9,10 +9,10 @@
   <meta name="description" content="用一张餐照估算热量、重量和三大营养素。在线体验 NutriScan-VL，查看 Qwen3.5-9B 与 ResNet-50 在 1,208 张测试餐图上的表现。">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="assets/plate.webp">
-  <link rel="stylesheet" href="style.css?v=vl-title">
+  <link rel="stylesheet" href="style.css?v=resources-2">
   <script defer src="assets/results.js?v=val-1219"></script>
   <script defer src="assets/meal-export.js"></script>
-  <script defer src="app.js?v=meal-export-1"></script>
+  <script defer src="app.js?v=resources-2"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -23,8 +23,6 @@
   <symbol id="chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
   <symbol id="file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 13h8m-8 4h6"/></symbol>
-  <symbol id="laptop" viewBox="0 0 24 24"><path d="M4 16V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v11M2 17h20v1a3 3 0 0 1-3 3H5a3 3 0 0 1-3-3Z"/></symbol>
-  <symbol id="table" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18M10 9v12"/></symbol>
   <symbol id="game" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/></symbol>
   <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
   <symbol id="menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
@@ -117,7 +115,7 @@
       <div id="food-parts"></div>
       <p class="fineprint">按热量贡献从高到低排列。名称来自模型输出，可能有误识别或遗漏。</p>
     </div>
-    <p class="note"><svg class="icon"><use href="#info"/></svg><span>五张样例均来自测试集，中餐图已遮挡秤屏。用自己的餐照<a href="http://211.71.15.34:8786/#analysis" target="_blank" rel="noopener noreferrer">在线体验估算</a>时，照片会通过 HTTP 上传到演示服务器。也可以下载<a href="#tool">本地推理工具</a>，在自己的电脑上分析。</span></p>
+    <p class="note"><svg class="icon"><use href="#info"/></svg><span>五张样例均来自测试集，中餐图已遮挡秤屏。用自己的餐照<a href="http://211.71.15.34:8786/#analysis" target="_blank" rel="noopener noreferrer">在线体验估算</a>时，照片会通过 HTTP 上传到演示服务器。也可参考<a href="https://github.com/YuryLee/NutriScan/blob/main/nutriscan/README.md" target="_blank" rel="noopener">本地部署说明</a>，在自己的电脑上分析。</span></p>
   </section>
   <section class="section results" id="results" aria-labelledby="joint-title">
     <div class="wrap">
@@ -237,17 +235,14 @@
     </div>
   </section>
   <section class="section wrap resources" id="resources" aria-labelledby="resources-title">
-    <div class="heading"><div><div class="eyebrow">项目资料</div><h2 id="resources-title">继续了解 NutriScan-VL</h2></div></div>
     <div class="materials">
-      <button class="poster" data-play aria-label="播放 NutriScan 验证集选轮篇，1 分 32 秒"><img src="assets/joint-film.jpg?v=val-1219" alt="" loading="lazy" width="1920" height="1080"><span><svg class="icon"><use href="#play"/></svg>播放短片<small>01:32</small></span></button>
-      <div class="links">
-        <a href="files/NutriScan-report.docx?v=val-1219" download><svg class="icon"><use href="#file"/></svg><span><strong>技术报告 · Word</strong><small>联合训练、拓展实验与消融分析</small></span><svg class="icon"><use href="#download"/></svg></a>
-        <a href="files/NutriScan-report.pdf?v=val-1219" target="_blank" rel="noopener"><svg class="icon"><use href="#file"/></svg><span><strong>在线阅读 · PDF</strong><small>完整技术报告与附录</small></span><svg class="icon"><use href="#chevron"/></svg></a>
-        <a href="files/NutriScan-results.xlsx?v=val-1219" download><svg class="icon"><use href="#table"/></svg><span><strong>实验数据 · Excel</strong><small>24 张表，含全部指标和逐图预测</small></span><svg class="icon"><use href="#download"/></svg></a>
-        <a href="files/NutriScan-Local.zip" id="tool" download><svg class="icon"><use href="#laptop"/></svg><span><strong>下载本地推理网页</strong><small>完整解压后查看 README.txt · 支持 CPU 和五模型版</small></span><svg class="icon"><use href="#download"/></svg></a>
-        <a href="files/NutriScan-intro.mp4?v=val-1219" download><svg class="icon"><use href="#play"/></svg><span><strong>下载验证集选轮篇</strong><small>1080p · 普通话旁白与中文字幕 · MP4</small></span><svg class="icon"><use href="#download"/></svg></a>
-        <a href="https://github.com/YuryLee/NutriScan" target="_blank" rel="noopener"><svg class="icon"><use href="#github"/></svg><span><strong>GitHub 仓库</strong><small>查看实验代码、数据划分和复算步骤</small></span></a>
+      <div>
+        <div class="eyebrow">项目资料</div>
+        <h2 id="resources-title">继续了解 NutriScan-VL</h2>
+        <p>查看实验代码、数据划分和本地部署说明。</p>
+        <a class="outline" href="https://github.com/YuryLee/NutriScan" target="_blank" rel="noopener"><svg class="icon"><use href="#github"/></svg>GitHub 仓库</a>
       </div>
+      <button class="poster" data-play aria-label="播放 NutriScan-VL 项目短片，1 分 32 秒"><img src="assets/joint-film.jpg?v=val-1219" alt="" loading="lazy" width="1920" height="1080"><span><svg class="icon"><use href="#play"/></svg>播放短片<small>01:32</small></span></button>
     </div>
   </section>
 </main>
@@ -259,10 +254,10 @@
     </div>
   </div>
 </footer>
-<dialog id="cinema" aria-label="NutriScan 项目短片">
+<dialog id="cinema" aria-label="NutriScan-VL 项目短片">
   <button class="close" data-close aria-label="关闭短片"><svg class="icon"><use href="#x"/></svg></button>
-  <video id="film" controls playsinline preload="none" poster="assets/joint-film.jpg?v=val-1219" aria-label="NutriScan 验证集选轮篇，普通话旁白与中文字幕"><source src="files/NutriScan-intro.mp4?v=val-1219" type="video/mp4"></video>
-  <div class="film-row"><span id="film-state" role="status">NutriScan · 验证集选轮篇　01:32</span><a href="files/NutriScan-zh.srt?v=val-1219" download>字幕 SRT</a><a href="files/NutriScan-intro.mp4?v=val-1219" download>下载 MP4</a></div>
+  <video id="film" controls controlslist="nodownload" playsinline preload="none" poster="assets/joint-film.jpg?v=val-1219" aria-label="NutriScan-VL 项目短片，普通话旁白与中文字幕"><source src="files/NutriScan-intro.mp4?v=val-1219" type="video/mp4"></video>
+  <div id="film-state" role="status">NutriScan-VL · 项目短片　01:32</div>
 </dialog>
 <dialog id="hero-dialog" class="sheet" aria-labelledby="hero-title">
   <button class="close" data-close aria-label="关闭"><svg class="icon"><use href="#x"/></svg></button>

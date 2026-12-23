@@ -79,7 +79,7 @@
     if(film.ended) film.currentTime=0
     // Direct links may require a tap to start sound on mobile.
     film.play().catch(err => {
-      if(err.name==='NotAllowedError')filmState.textContent='验证集选轮篇 · 点击播放键观看'
+      if(err.name==='NotAllowedError')filmState.textContent='请点击播放键观看短片。'
     })
   }
   $$('[data-play]').forEach(btn=>btn.addEventListener('click',openFilm))
@@ -90,7 +90,7 @@
   window.addEventListener('hashchange',filmLink)
   filmLink()
   film.addEventListener('playing',()=>{filmState.textContent=filmTitle})
-  film.addEventListener('error',()=>{filmState.textContent='播放失败，可下载 MP4 观看。'})
+  film.addEventListener('error',()=>{filmState.textContent='短片加载失败，请刷新页面重试。'})
   cinema.addEventListener('close', () => {
     film.pause()
     if(location.hash==='#film')history.replaceState(null,'',location.pathname+location.search)
