@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#081e17">
-  <title>NutriScan · 一张餐照，能估准多少？</title>
-  <meta name="description" content="在 1,208 张餐图上比较联合训练的 ResNet-50 与 Qwen3.5-9B，查看整餐估算、逐食物估重查表和电子秤遮挡实验。">
+  <title>NutriScan-VL · 基于视觉语言模型的单图餐食营养估算</title>
+  <meta property="og:title" content="NutriScan-VL · 基于视觉语言模型的单图餐食营养估算">
+  <meta name="description" content="用一张餐照估算热量、重量和三大营养素。在线体验 NutriScan-VL，查看 Qwen3.5-9B 与 ResNet-50 在 1,208 张测试餐图上的表现。">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="assets/plate.webp">
-  <link rel="stylesheet" href="style.css?v=meal-export-1">
+  <link rel="stylesheet" href="style.css?v=vl-title">
   <script defer src="assets/results.js?v=val-1219"></script>
   <script defer src="assets/meal-export.js"></script>
   <script defer src="app.js?v=meal-export-1"></script>
@@ -35,7 +36,7 @@
 <a href="#explore" class="skip">跳至样例体验</a>
 <header class="mast" id="home">
   <div class="wrap header-row">
-    <a class="brand" href="#home" aria-label="NutriScan 首页"><img width="39" height="39" src="assets/mark.svg" alt="">NutriScan</a>
+    <a class="brand" href="#home" aria-label="NutriScan-VL 首页"><img width="39" height="39" src="assets/mark.svg" alt="">NutriScan-VL</a>
     <nav id="site-nav" aria-label="主导航">
       <a href="#explore">样例体验</a><a href="#results">实验结果</a><a href="#insights">误差分析</a><a href="#resources">项目资料</a>
     </nav>
@@ -47,7 +48,7 @@
   <section class="hero dark" aria-labelledby="headline">
     <div class="wrap hero-inner">
       <div class="hero-copy">
-        <div class="eyebrow">AI 餐食营养估算</div>
+        <div class="eyebrow">基于视觉语言模型的单图餐食营养估算</div>
         <h1 id="headline">一张餐照，<br><em>能估准多少？</em></h1>
         <p>从一张照片估算热量、重量和三大营养素。<br class="wide">用 1,208 张图测试，中餐图遮住电子秤读数。</p>
         <div class="actions">
@@ -236,7 +237,7 @@
     </div>
   </section>
   <section class="section wrap resources" id="resources" aria-labelledby="resources-title">
-    <div class="heading"><div><div class="eyebrow">项目资料</div><h2 id="resources-title">继续了解 NutriScan</h2></div></div>
+    <div class="heading"><div><div class="eyebrow">项目资料</div><h2 id="resources-title">继续了解 NutriScan-VL</h2></div></div>
     <div class="materials">
       <button class="poster" data-play aria-label="播放 NutriScan 验证集选轮篇，1 分 32 秒"><img src="assets/joint-film.jpg?v=val-1219" alt="" loading="lazy" width="1920" height="1080"><span><svg class="icon"><use href="#play"/></svg>播放短片<small>01:32</small></span></button>
       <div class="links">
@@ -252,7 +253,7 @@
 </main>
 <footer>
   <div class="wrap foot-row">
-    <div class="foot-brand"><a class="brand" href="#home"><img width="33" height="33" src="assets/mark.svg" alt="">NutriScan</a><p>深度学习课程小组项目 · <a href="https://github.com/YuryLee/NutriScan/blob/main/REPORT-early.md">早期六种方法归档</a></p></div>
+    <div class="foot-brand"><a class="brand" href="#home"><img width="33" height="33" src="assets/mark.svg" alt="">NutriScan-VL</a><p>深度学习课程小组项目 · <a href="https://github.com/YuryLee/NutriScan/blob/main/REPORT-early.md">早期六种方法归档</a></p></div>
     <div class="sources"><p>实拍样例来自 <a target="_blank" rel="noopener" href="https://github.com/google-research-datasets/Nutrition5k">Nutrition5k</a>（Thames 等，<a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）与 <a target="_blank" rel="noopener" href="https://doi.org/10.57760/sciencedb.28012">DFood-TJ</a>（CC0）。照片经格式转换，实验标记叠加显示。</p>
       <p>封面餐图与手机示意镜头由 AI 生成，旁白由 Qwen3-TTS 合成。模型估算图中食物，实际摄入量取决于食用分量。</p>
     </div>

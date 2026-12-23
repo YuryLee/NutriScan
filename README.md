@@ -1,8 +1,8 @@
-# NutriScan · 单图餐食营养估算
+# NutriScan-VL · 基于视觉语言模型的单图餐食营养估算
 
 [在线体验估算](http://211.71.15.34:8786/#analysis) · [交互网页](https://yurylee.github.io/NutriScan/) · [观看 92 秒短片](https://yurylee.github.io/NutriScan/?v=val-1219#film) · [完整报告 PDF](NutriScan_deliverables/NutriScan-report.pdf) · [Word](NutriScan_deliverables/NutriScan-report.docx) · [实验工作簿](NutriScan_deliverables/NutriScan-results.xlsx)
 
-从一张 RGB 餐照估算热量、重量、蛋白质、碳水化合物和脂肪。网页可以切换 5 张实际测试餐图和 4 种方法，查看各项误差，或者先猜热量再揭晓模型和标注。
+NutriScan-VL 从一张 RGB 餐照估算热量、重量、蛋白质、碳水化合物和脂肪。我们在 Nutrition5k 和 DFood-TJ 上对比了 Qwen3.5-9B 与 ResNet-50，并测试了逐食材估重查表的方法。展示页提供 5 张测试餐图，可切换 4 种方法查看预测与标注的差异。
 
 点击展示页「体验估算」可直接进入餐食分析。在线版通过 HTTP 将餐照发往演示服务器，建议使用内置样例或不含个人信息的照片。估算后可下载 TXT 或带原图、NutriScan 标志及营养数据的 PNG。若网络无法访问演示服务器，仍可浏览[样例体验](https://yurylee.github.io/NutriScan/#explore)或使用本地版。
 
