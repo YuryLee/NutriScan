@@ -273,11 +273,12 @@ dialog::backdrop{background:#02130ee0;backdrop-filter:blur(7px)}
 dialog[open]{animation:dialog-in .23s ease-out}
 @keyframes dialog-in{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
 #cinema{width:min(1180px,92vw,(100dvh - 105px)*1.77778);background:#0e271e;color:#fff;overflow:hidden}
+#cinema[open]{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
 .close{position:absolute;z-index:5;right:15px;top:15px;border-radius:50%;width:40px;height:40px;display:grid;place-items:center;background:#edf2ed;color:var(--ink)}
-#cinema .close{color:#fff;border:1px solid #fff5;background:#041a13b0}
+#cinema .close{position:static;grid-area:2/2;margin:6px 12px 6px 0;color:#fff;border:1px solid #fff5;background:#041a13b0}
 #cinema .close:hover,.close:hover{background:var(--lime);color:var(--pine)}
-#film{display:block;aspect-ratio:16/9;width:100%;background:#000}
-#film-state{padding:13px 21px;font-size:.95rem}
+#film{grid-area:1/1/2/-1;display:block;aspect-ratio:16/9;width:100%;background:#000}
+#film-state{grid-area:2/1;padding:13px 21px;font-size:.95rem}
 .sheet{width:min(490px,93vw);padding:34px}
 .sheet h3{font-size:1.55rem;margin-bottom:20px}
 .sheet p{font-size:.96rem;color:var(--soft)}
@@ -490,8 +491,8 @@ noscript{position:fixed;left:12px;bottom:12px;background:white;padding:12px;box-
   .sheet h3{font-size:1.37rem}
   .sheet .eyebrow{margin-bottom:17px}
   .close{width:35px;height:35px;top:10px;right:10px}
-  #cinema{width:96vw;border-radius:12px;overflow:auto}
-  #cinema .close{height:32px;width:32px;right:8px;top:8px}
+  #cinema{width:min(96vw,(100dvh - 105px)*1.77778);border-radius:12px;overflow:auto}
+  #cinema .close{height:32px;width:32px;margin-right:8px}
   #film-state{font-size:.86rem;padding:12px}
 }
 @media(max-width:405px){
