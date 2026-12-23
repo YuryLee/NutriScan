@@ -9,6 +9,7 @@ const sample = document.querySelector('#sample');
 const status = document.querySelector('#status');
 const mode = document.querySelector('#mode');
 const results = document.querySelector('#results');
+const exportsGroup = results.querySelector('.meal-exports');
 const note = document.querySelector('#result-note');
 const fields = ['calories', 'mass', 'protein', 'carbs', 'fat'];
 let image;
@@ -87,6 +88,8 @@ function showEnergyShares(data) {
 }
 
 function render(data, demo = false) {
+  exportsGroup.hidden = !data;
+  exportsGroup.inert = false;
   showEnergyShares(data);
   for (const field of fields) {
     document.getElementById(field).textContent = Number.isFinite(data?.[field])
@@ -151,6 +154,26 @@ const dishPanel = document.querySelector('#dishes');
 const hint = dishPanel.querySelector('.dish-hint');
 const defaultHint = hint.textContent;
 let currentRecord;
+
+function mealName(record) {
+  if (record.lookup) return '苹果杏仁蔬果盘 · 逐食材查表';
+  if (record.demo) return '演示餐盘';
+  return record.file?.name || '餐盘照片';
+}
+
+bindMealExports(exportsGroup, () => {
+  const record = currentRecord;
+  if (!record || exportsGroup.hidden || exportsGroup.inert) return;
+  return {
+    title: mealName(record).replace(/\.(jpe?g|webp|png)$/i, '') || '餐盘照片',
+    stamp: record.createdAt ? new Date(record.createdAt).toLocaleString('zh-CN', { hour12: false }) : '餐食营养记录',
+    data: record.data,
+    model: mode.textContent,
+    corrected: record.corrected,
+    photo: preview,
+    logo: document.querySelector('#home img'),
+  };
+}, message => { status.textContent = message; });
 
 function expandDishes(open) {
   dishPanel.hidden = !open;
@@ -481,7 +504,7 @@ async function refreshHistory() {
       const row = document.createElement('button');
       row.className = 'history-row';
       const label = document.createElement('span');
-      label.textContent = record.lookup ? '苹果杏仁蔬果盘 · 逐食材查表' : record.demo ? '演示餐盘' : record.file?.name || '餐盘照片';
+      label.textContent = mealName(record);
       const date = document.createElement('small');
       const model = record.data.model === 'ResNet-50' ? 'ResNet-50 · 作者权重' : record.data.model;
       date.textContent = [model, record.corrected ? '已修正' : '', new Date(record.createdAt).toLocaleString('zh-CN')].filter(Boolean).join(' · ');
@@ -561,6 +584,7 @@ function dishEditor(record, dish, index) {
       if (submit.disabled) return;
       submit.disabled = remove.disabled = true;
       submit.textContent = '正在查表…';
+      exportsGroup.inert = true;
       try {
         const updated = await updateFoods(record, index, replacement);
         if (record !== currentRecord || !form.isConnected) return;
@@ -574,6 +598,8 @@ function dishEditor(record, dish, index) {
         name.reportValidity();
         name.setCustomValidity('');
         return;
+      } finally {
+        if (record === currentRecord) exportsGroup.inert = false;
       }
     } else {
       for (const field of fields) {
@@ -718,6 +744,8 @@ for (const button of document.querySelectorAll('[data-guide]')) {
   });
 }
 if (location.hash === '#guide') guide.showModal();
+// The showcase already has a welcome screen. Its call to action links straight to the uploader.
+if (location.hash === '#analysis') document.body.classList.remove('at-home');
 welcome.addEventListener('click', event => {
   const button = event.target.closest('button');
   const view = button?.id === 'welcome-history' ? historyView
@@ -728,6 +756,7 @@ welcome.addEventListener('click', event => {
   document.querySelector('.brand [aria-current]').focus({ preventScroll: true });
 });
 home.addEventListener('click', () => {
+  if (location.hash === '#analysis') history.replaceState(null, '', location.pathname + location.search);
   document.body.classList.add('at-home');
   window.scrollTo(0, 0);
   document.querySelector('#enter').focus({ preventScroll: true });

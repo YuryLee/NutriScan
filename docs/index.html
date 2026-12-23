@@ -8,9 +8,10 @@
   <meta name="description" content="在 1,208 张餐图上比较联合训练的 ResNet-50 与 Qwen3.5-9B，查看整餐估算、逐食物估重查表和电子秤遮挡实验。">
   <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="assets/plate.webp">
-  <link rel="stylesheet" href="style.css?v=val-1219">
+  <link rel="stylesheet" href="style.css?v=meal-export-1">
   <script defer src="assets/results.js?v=val-1219"></script>
-  <script defer src="app.js?v=val-1219"></script>
+  <script defer src="assets/meal-export.js"></script>
+  <script defer src="app.js?v=meal-export-1"></script>
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -50,7 +51,7 @@
         <h1 id="headline">一张餐照，<br><em>能估准多少？</em></h1>
         <p>从一张照片估算热量、重量和三大营养素。<br class="wide">用 1,208 张图测试，中餐图遮住电子秤读数。</p>
         <div class="actions">
-          <a href="#explore" class="cta"><svg class="icon"><use href="#scan"/></svg>体验估算</a>
+          <a href="http://211.71.15.34:8786/#analysis" class="cta" target="_blank" rel="noopener noreferrer" aria-label="体验估算，在新标签页打开在线餐食分析"><svg class="icon"><use href="#scan"/></svg>体验估算</a>
           <button class="watch" data-play><svg class="icon"><use href="#play"/></svg>观看短片<span>01:32</span></button>
         </div>
       </div>
@@ -100,7 +101,14 @@
           <thead><tr><th scope="col">指标（g）</th><th scope="col">预测</th><th scope="col">标注</th><th scope="col">绝对误差</th></tr></thead>
           <tbody id="nutrients"></tbody>
         </table>
-        <button id="lookup-shortcut" aria-expanded="false" aria-controls="parts" class="text-button"><svg class="icon"><use href="#scan"/></svg><span>查看食物克数与热量</span></button>
+        <div class="meal-actions">
+          <button id="lookup-shortcut" aria-expanded="false" aria-controls="parts" class="text-button"><svg class="icon"><use href="#scan"/></svg><span>查看食物克数与热量</span></button>
+          <div class="meal-exports" role="group" aria-label="导出本餐结果">
+            <button type="button" data-export="txt" title="下载营养数据（TXT）">导出 TXT</button>
+            <button type="button" data-export="png" title="下载带餐照和 NutriScan 标志的图片（PNG）">导出图片</button>
+          </div>
+        </div>
+        <p class="fineprint" id="export-message" role="status" hidden></p>
       </div>
     </div>
     <div id="parts" hidden>
@@ -108,7 +116,7 @@
       <div id="food-parts"></div>
       <p class="fineprint">按热量贡献从高到低排列。名称来自模型输出，可能有误识别或遗漏。</p>
     </div>
-    <p class="note"><svg class="icon"><use href="#info"/></svg><span>五张样例均来自新测试集。中餐按主实验遮挡秤屏。上传自己的餐照可下载<a href="#tool">本地推理工具</a>，支持 ResNet-50 和 Qwen。</span></p>
+    <p class="note"><svg class="icon"><use href="#info"/></svg><span>五张样例均来自测试集，中餐图已遮挡秤屏。用自己的餐照<a href="http://211.71.15.34:8786/#analysis" target="_blank" rel="noopener noreferrer">在线体验估算</a>时，照片会通过 HTTP 上传到演示服务器。也可以下载<a href="#tool">本地推理工具</a>，在自己的电脑上分析。</span></p>
   </section>
   <section class="section results" id="results" aria-labelledby="joint-title">
     <div class="wrap">

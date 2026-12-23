@@ -8,6 +8,7 @@
 <link rel="preload" as="font" href="/dm.woff2" type="font/woff2" crossorigin>
 <title>NutriScan · 餐食营养估算</title>
 <link rel="stylesheet" href="/style.css">
+<script src="/meal-export.js" defer></script>
 <script src="/app.js" defer></script>
 </head>
 <body class="at-home">
@@ -68,7 +69,14 @@
 <p id="status" class="status" role="status" aria-live="polite"></p>
 </section>
 <section class="panel" id="results" aria-busy="false">
-<div class="result-head"><h2>营养结果</h2><span id="mode" hidden></span></div>
+<div class="result-head">
+  <h2>营养结果</h2>
+  <span id="mode" hidden></span>
+  <div class="meal-exports" role="group" aria-label="导出本餐结果" hidden>
+    <button type="button" data-export="txt" title="下载营养数据（TXT）">导出 TXT</button>
+    <button type="button" data-export="png" title="下载带餐照和 NutriScan 标志的图片（PNG）">导出图片</button>
+  </div>
+</div>
 <div class="energy"><div><span>整餐热量</span><div><strong id="calories">—</strong> <small>kcal</small></div></div><button id="macro-ring" type="button" hidden aria-label="切换供能详情"><span>供能比</span></button></div>
 <dl class="metrics">
 <div><dt>餐食重量</dt><dd><strong id="mass">—</strong> <small>g</small></dd></div>
@@ -117,6 +125,7 @@
     <li><strong>选一张餐照</strong><p>点「开始分析」，上传整盘入镜的俯拍照，再点「估算营养」。也可以直接选择样例餐图。</p></li>
     <li><strong>比较同一餐</strong><p>先看整餐热量、重量和三大营养素。点营养素查看供能占比。切换推理模型会重新提交这张照片。</p></li>
     <li><strong>逐项查看和修改</strong><p id="guide-items">五模型版选择「逐食材估重查表」，点「展开逐菜」。点选食物，修改菜名或克数并保存，系统会重新查表、汇总整餐。未匹配的食物会标注为训练集平均值。</p></li>
+    <li><strong>导出本餐</strong><p>在「营养结果」点「导出 TXT」下载文字，或点「导出图片」保存带餐照的 PNG。导出包含整餐数据和已有的逐菜明细。修改后请先保存，历史记录也可打开导出。</p></li>
     <li><strong>回看与评测</strong><p>「历史记录」保留本浏览器中的估算和修改。「模型对比」展示同一批测试餐图上的误差，数值越低越好。</p></li>
   </ol>
   <details id="local-help">

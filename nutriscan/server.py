@@ -25,6 +25,7 @@ if not (BRAND / "mark.svg").is_file():
 ASSETS = {
     "/mark.svg": (BRAND / "mark.svg", "image/svg+xml"),
     "/dm.woff2": (BRAND / "dm.woff2", "font/woff2"),
+    "/meal-export.js": (BRAND / "meal-export.js", "text/javascript; charset=utf-8"),
     "/hero.png": ("hero.png", "image/png"),
     "/fruit.png": ("fruit.png", "image/png"),
     "/meal.png": ("meal.png", "image/png"),

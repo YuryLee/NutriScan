@@ -59,6 +59,7 @@ class LocalTest(unittest.TestCase):
                 self.assertTrue({
                     "README.txt", "start.py", "start-windows.bat", "start.command",
                     "nutriscan/weights_manifest.json", "nutriscan/static/index.html",
+                    "docs/assets/meal-export.js", "docs/assets/mark.svg",
                     "cafe_study/holdout_results/demo_matched.csv",
                     "NutriScan_VLM/ingredient_qwen35/source_manifest.json",
                 }.issubset(entries))

@@ -1,8 +1,10 @@
 # NutriScan · 单图餐食营养估算
 
-[交互网页](https://yurylee.github.io/NutriScan/?v=val-1219) · [观看 92 秒短片](https://yurylee.github.io/NutriScan/?v=val-1219#film) · [完整报告 PDF](NutriScan_deliverables/NutriScan-report.pdf) · [Word](NutriScan_deliverables/NutriScan-report.docx) · [实验工作簿](NutriScan_deliverables/NutriScan-results.xlsx)
+[在线体验估算](http://211.71.15.34:8786/#analysis) · [交互网页](https://yurylee.github.io/NutriScan/) · [观看 92 秒短片](https://yurylee.github.io/NutriScan/?v=val-1219#film) · [完整报告 PDF](NutriScan_deliverables/NutriScan-report.pdf) · [Word](NutriScan_deliverables/NutriScan-report.docx) · [实验工作簿](NutriScan_deliverables/NutriScan-results.xlsx)
 
 从一张 RGB 餐照估算热量、重量、蛋白质、碳水化合物和脂肪。网页可以切换 5 张实际测试餐图和 4 种方法，查看各项误差，或者先猜热量再揭晓模型和标注。
+
+点击展示页「体验估算」可直接进入餐食分析。在线版通过 HTTP 将餐照发往演示服务器，建议使用内置样例或不含个人信息的照片。估算后可下载 TXT 或带原图、NutriScan 标志及营养数据的 PNG。若网络无法访问演示服务器，仍可浏览[样例体验](https://yurylee.github.io/NutriScan/#explore)或使用本地版。
 
 **用自己的餐照试一试**　[下载本地版 ZIP](https://github.com/YuryLee/NutriScan/raw/refs/heads/main/docs/files/NutriScan-Local.zip) · [安装与启动](nutriscan/README.md) · [操作指南](nutriscan/GUIDE.md) · [Hugging Face 自训权重](https://huggingface.co/Lemma456/NutriScan)。解压后运行 `python start.py`，首次自动下载模型。普通电脑可用 CPU 跑两种 ResNet-50，有足够显存的 Linux 电脑可用 `python start.py --full` 启用全部五种模型。
 

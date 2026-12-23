@@ -135,7 +135,11 @@ th:first-child{text-align:left}
 .text-button{gap:8px;white-space:nowrap;color:var(--green);font-size:.96rem;font-weight:600;min-height:39px}
 .text-button:hover,.note a:hover,.rules summary:hover{color:#248e4d}
 .text-button .icon{width:20px;height:20px}
-#lookup-shortcut{margin-top:14px}
+.meal-actions,.meal-exports{display:flex;align-items:center;gap:8px}
+.meal-actions{justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.meal-exports button{font-size:.86rem;font-weight:600;color:var(--green);background:#e6f3e9;padding:7px 12px;border-radius:40px}
+.meal-exports button:hover{background:#d2efbd}
+.meal-exports button:disabled{opacity:.6}
 .note{display:flex;align-items:flex-start;gap:9px;margin-top:23px;font-size:.93rem;color:var(--soft)}
 .note .icon{width:18px;height:18px;margin-top:.22em;stroke-width:1.7}
 .note a{margin-inline:4px;border-bottom:1px solid;color:var(--green)}

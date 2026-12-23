@@ -366,7 +366,22 @@ select { border-color:var(--edge); border-radius:11px; min-height:44px }
 .primary { background:#143f30 }
 .primary:enabled:hover,.dish-tabs button[aria-pressed=true] { background:#225941 }
 .secondary:enabled:hover,.history-row:hover { border-color:#73a788; background:#f6fbf3 }
-#results { display:flex; flex-direction:column }
+#results { display:flex; flex-direction:column; container-type:inline-size }
+#results .result-head { flex-wrap:wrap; align-items:center; margin-bottom:20px }
+#results h2 { margin:0 auto 0 0 }
+#mode { overflow-wrap:anywhere }
+.meal-exports { display:flex; gap:6px }
+.meal-exports button {
+  color:var(--green); background:var(--mint); border-radius:30px;
+  padding:5px 11px; min-height:34px; font-size:.86rem; white-space:nowrap;
+}
+.meal-exports button:enabled:hover { background:#d2efbd }
+@container (max-width:460px) {
+  #mode { order:1; margin-right:auto }
+}
+@container (max-width:285px) {
+  .meal-exports button { padding-inline:7px; font-size:.79rem }
+}
 .energy {
   position:relative;
   overflow:hidden;

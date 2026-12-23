@@ -17,7 +17,7 @@ nutriscan/static/dfood_002629.webp nutriscan/static/dfood_003056.webp nutriscan/
 nutriscan/static/dish_1558637932.webp nutriscan/static/dish_1562784388.webp
 nutriscan/static/dish_1564675157.webp nutriscan/static/dish_1572988785.png
 nutriscan/static/dish_1573760187.webp nutriscan/static/fruit.png nutriscan/static/meal.png
-nutriscan/static/hero.png docs/assets/mark.svg docs/assets/dm.woff2 docs/files/DM-Sans-OFL.txt
+nutriscan/static/hero.png docs/assets/mark.svg docs/assets/dm.woff2 docs/assets/meal-export.js docs/files/DM-Sans-OFL.txt
 NutriScan_baseline/reference/scaler.json NutriScan_baseline/reference/upstream_manifest.json
 NutriScan_VLM/ingredient_qwen35/source_manifest.json
 NutriScan_VLM/ingredient_pipeline/ingredient_prompt.py

@@ -101,18 +101,23 @@
   const picture=$('#sample-picture'), model=$('#model')
   const dots=['#67a278','#ef8b56','#d4af45','#7a9cc5']
   let current=0, previous='joint'
-  function renderParts(sample) {
+  let exportMeal
+  const exportMessage=$('#export-message')
+  bindMealExports($('.meal-exports'),()=>exportMeal,message=>{
+    exportMessage.textContent=message
+    exportMessage.hidden=false
+  })
+  function renderParts(foods) {
     const show=model.value==='lookup'
     $('#parts').hidden=!show
     $('#lookup-shortcut').setAttribute('aria-expanded', String(show))
     $('#lookup-shortcut span').textContent=show?'返回整餐预测':'查看食物克数与热量'
     if(!show) return
-    const foods=sample.parts.slice().sort((a,b)=>b.kcal-a.kcal)
     $('#food-parts').replaceChildren(...foods.map(item=>{
       const chip=document.createElement('div')
       const values=document.createElement('span')
       chip.textContent=item.name
-      values.textContent=fmt(item.mass,1)+' g · '+fmt(item.kcal,1)+' kcal'
+      values.textContent=fmt(item.mass,1)+' g · '+fmt(item.calories,1)+' kcal'
       chip.append(values)
       return chip
     }))
@@ -125,6 +130,16 @@
     picture.alt=s.title+'，来自'+labels[s.domain]+'的测试图'
     $('#sample-name').textContent=s.title
     $('#source-tag').textContent=s.domain==='dfood'?'DFood-TJ · 已遮挡秤屏':'Nutrition5k · '+labels[s.domain]
+    exportMessage.hidden=true
+    exportMeal={
+      title:s.title, stamp:$('#source-tag').textContent, photo:picture, logo:$('.brand img'),
+      data:{
+        model:model.selectedOptions[0].textContent, model_id:model.value,
+        calories:y[0], mass:y[1], protein:y[2], carbs:y[3], fat:y[4],
+        dishes:model.value==='lookup'?s.parts.slice().sort((a,b)=>b.kcal-a.kcal)
+          .map(item=>({name:item.name, mass:item.mass, calories:item.kcal})):[]
+      }
+    }
     $('#main-photo').title=s.id
     $('#energy').innerHTML=
       '<div><small>预测热量</small><strong>'+fmt(y[0],1)+' <em>kcal</em></strong></div>'+
@@ -132,7 +147,7 @@
       '<span data-sign="'+(diff>0?'high':'low')+'">'+(diff>0?'高估 ':'低估 ')+fmt(Math.abs(diff),1)+'</span>'
     $('#nutrients').innerHTML=y.map((v,i)=>i===0?'':'<tr><th scope="row"><i style="background:'+dots[i-1]+'"></i>'+
       names[i]+'</th><td>'+fmt(v,1)+'</td><td>'+fmt(t[i],1)+'</td><td>'+fmt(Math.abs(v-t[i]),1)+'</td></tr>').join('')
-    renderParts(s)
+    renderParts(exportMeal.data.dishes)
   }
   $('#picks').innerHTML=samples.map((s,i)=>'<button aria-label="'+s.title+'，'+labels[s.domain]+'" title="'+s.title+'" data-pick="'+i+
     '"><img alt="" width="150" height="110" src="'+s.photo+'"></button>').join('')
