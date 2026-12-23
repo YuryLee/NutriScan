@@ -1,6 +1,6 @@
 # NutriScan 实验结果 · 验证集选轮版
 
-[交互网页](https://yurylee.github.io/NutriScan/?v=val-1219) · [观看 92 秒短片](https://yurylee.github.io/NutriScan/?v=val-1219#film) · [完整报告 PDF](NutriScan_deliverables/NutriScan-report.pdf) · [Word](NutriScan_deliverables/NutriScan-report.docx) · [实验工作簿](NutriScan_deliverables/NutriScan-results.xlsx)
+[交互网页](https://yurylee.github.io/NutriScan/?v=val-1219) · [观看 95 秒项目短片](https://yurylee.github.io/NutriScan/?v=intro-v4#film) · [完整报告 PDF](NutriScan_deliverables/NutriScan-report.pdf) · [Word](NutriScan_deliverables/NutriScan-report.docx) · [实验工作簿](NutriScan_deliverables/NutriScan-results.xlsx)
 
 [实验代码与设置](cafe_study/HOLDOUT.md) · [汇总 CSV](cafe_study/holdout_results/) · [完整划分](cafe_study/holdout_data/roster.csv)
 
